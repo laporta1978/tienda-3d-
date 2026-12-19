@@ -17,6 +17,31 @@ import {
 import { db } from './firebase';
 import { OrderDetails, Product, Category } from '../types';
 import { Testimonial } from '../data/testimonials';
+import {
+  isMysqlMode,
+  mysqlSaveOrder,
+  mysqlFetchOrderByNumber,
+  mysqlFetchOrders,
+  mysqlSubscribeOrders,
+  mysqlUpdateOrderStatus,
+  mysqlDeleteOrder,
+  mysqlSaveCustomQuote,
+  mysqlFetchCustomQuoteById,
+  mysqlSaveContactMessage,
+  mysqlSaveReview,
+  mysqlSubscribeReviews,
+  mysqlSaveSubscriber,
+  mysqlSaveProduct,
+  mysqlUpdateProduct,
+  mysqlDeleteProduct,
+  mysqlDeleteProductsByName,
+  mysqlFetchProducts,
+  mysqlSubscribeProducts,
+  mysqlTestConnection,
+  mysqlSaveCategory,
+  mysqlSubscribeCategories,
+  mysqlDeleteCategory,
+} from './mysqlApi';
 
 // Types for additional Firestore entities
 export interface CustomQuoteData {
@@ -51,6 +76,7 @@ export interface SubscriberData {
  * Saves a completed order into the Firestore 'orders' collection.
  */
 export async function saveOrderToFirestore(order: OrderDetails): Promise<string | null> {
+  if (isMysqlMode()) return mysqlSaveOrder(order);
   try {
     const ordersCol = collection(db, 'orders');
     const orderDoc = {
@@ -101,6 +127,7 @@ export async function saveOrderToFirestore(order: OrderDetails): Promise<string 
  * Searches for an order by its orderNumber (e.g., "#TH-123456" or "TH-123456").
  */
 export async function fetchOrderByNumber(orderNumber: string): Promise<any | null> {
+  if (isMysqlMode()) return mysqlFetchOrderByNumber(orderNumber);
   try {
     const cleanNumber = orderNumber.trim().toUpperCase().replace(/^#+/, '');
     const formattedNumber = `#${cleanNumber}`;
@@ -198,6 +225,7 @@ function sortOrdersDesc(list: FirestoreOrder[]): FirestoreOrder[] {
  * Fetches all orders stored in Firestore 'orders' collection.
  */
 export async function fetchOrdersFromFirestore(): Promise<FirestoreOrder[]> {
+  if (isMysqlMode()) return mysqlFetchOrders();
   try {
     const ordersCol = collection(db, 'orders');
     const snapshot = await getDocs(ordersCol);
@@ -213,6 +241,7 @@ export async function fetchOrdersFromFirestore(): Promise<FirestoreOrder[]> {
  * Real-time listener for all orders in Firestore 'orders' collection.
  */
 export function subscribeToOrders(onUpdate: (orders: FirestoreOrder[]) => void): () => void {
+  if (isMysqlMode()) return mysqlSubscribeOrders(onUpdate);
   try {
     const ordersCol = collection(db, 'orders');
     const unsubscribe = onSnapshot(ordersCol, (snapshot) => {
@@ -238,6 +267,7 @@ export async function updateOrderStatusInFirestore(
   orderId: string,
   status: 'pendiente' | 'en_produccion' | 'enviado' | 'entregado'
 ): Promise<{ success: boolean; error?: string }> {
+  if (isMysqlMode()) return mysqlUpdateOrderStatus(orderId, status);
   try {
     const orderRef = doc(db, 'orders', orderId);
     await updateDoc(orderRef, {
@@ -256,6 +286,7 @@ export async function updateOrderStatusInFirestore(
  * Deletes an order from Firestore.
  */
 export async function deleteOrderFromFirestore(orderId: string): Promise<{ success: boolean; error?: string }> {
+  if (isMysqlMode()) return mysqlDeleteOrder(orderId);
   try {
     const orderRef = doc(db, 'orders', orderId);
     await deleteDoc(orderRef);
@@ -271,6 +302,7 @@ export async function deleteOrderFromFirestore(orderId: string): Promise<{ succe
  * Saves a custom 3D printing quotation request to 'custom_quotes'.
  */
 export async function saveCustomQuoteToFirestore(quote: CustomQuoteData): Promise<string | null> {
+  if (isMysqlMode()) return mysqlSaveCustomQuote(quote);
   try {
     const quotesCol = collection(db, 'custom_quotes');
     const payload = cleanFirestoreData({
@@ -287,6 +319,7 @@ export async function saveCustomQuoteToFirestore(quote: CustomQuoteData): Promis
 }
 
 export async function fetchCustomQuoteById(quoteId: string): Promise<(CustomQuoteData & { id: string }) | null> {
+  if (isMysqlMode()) return mysqlFetchCustomQuoteById(quoteId);
   try {
     if (!quoteId.trim()) return null;
     const snap = await getDoc(doc(db, 'custom_quotes', quoteId.trim()));
@@ -302,6 +335,7 @@ export async function fetchCustomQuoteById(quoteId: string): Promise<(CustomQuot
  * Saves a contact form message to 'contact_messages'.
  */
 export async function saveContactMessageToFirestore(contact: ContactMessageData): Promise<string | null> {
+  if (isMysqlMode()) return mysqlSaveContactMessage(contact);
   try {
     const messagesCol = collection(db, 'contact_messages');
     const docRef = await addDoc(messagesCol, {
@@ -320,6 +354,7 @@ export async function saveContactMessageToFirestore(contact: ContactMessageData)
  * Saves a user review to the 'reviews' collection.
  */
 export async function saveReviewToFirestore(review: Omit<Testimonial, 'id'>): Promise<string | null> {
+  if (isMysqlMode()) return mysqlSaveReview(review);
   try {
     const reviewsCol = collection(db, 'reviews');
     const docRef = await addDoc(reviewsCol, {
@@ -338,6 +373,7 @@ export async function saveReviewToFirestore(review: Omit<Testimonial, 'id'>): Pr
  * Real-time listener for user reviews from Firestore.
  */
 export function subscribeToReviews(onUpdate: (reviews: Testimonial[]) => void): () => void {
+  if (isMysqlMode()) return mysqlSubscribeReviews(onUpdate);
   try {
     const reviewsCol = collection(db, 'reviews');
     const q = query(reviewsCol, orderBy('createdAt', 'desc'), limit(50));
@@ -377,6 +413,7 @@ export function subscribeToReviews(onUpdate: (reviews: Testimonial[]) => void): 
  * Saves a newsletter subscriber to 'subscribers'.
  */
 export async function saveSubscriberToFirestore(email: string): Promise<boolean> {
+  if (isMysqlMode()) return mysqlSaveSubscriber(email);
   try {
     const subscribersCol = collection(db, 'subscribers');
     await addDoc(subscribersCol, {
@@ -432,6 +469,7 @@ function cleanFirestoreData<T extends Record<string, any>>(obj: T): Record<strin
  * Saves or replaces a product in the 'products' collection in Firestore.
  */
 export async function saveProductToFirestore(product: Product): Promise<{ success: boolean; error?: string }> {
+  if (isMysqlMode()) return mysqlSaveProduct(product);
   try {
     const rawId = (product.id || '').trim();
     if (!rawId) {
@@ -503,6 +541,7 @@ export async function saveProductToFirestore(product: Product): Promise<{ succes
  * Updates specific fields of a product in Firestore.
  */
 export async function updateProductInFirestore(productId: string, updates: Partial<Product>): Promise<{ success: boolean; error?: string }> {
+  if (isMysqlMode()) return mysqlUpdateProduct(productId, updates);
   try {
     const productRef = doc(db, 'products', productId);
     
@@ -535,6 +574,7 @@ export async function updateProductInFirestore(productId: string, updates: Parti
  * Deletes a product document from Firestore.
  */
 export async function deleteProductFromFirestore(productId: string): Promise<boolean> {
+  if (isMysqlMode()) return mysqlDeleteProduct(productId);
   try {
     const productRef = doc(db, 'products', productId);
     await deleteDoc(productRef);
@@ -550,6 +590,7 @@ export async function deleteProductFromFirestore(productId: string): Promise<boo
  * Deletes all products matching a specific name or pattern from Firestore tienda1.
  */
 export async function deleteProductsByNameFromFirestore(nameQuery: string): Promise<{ deletedCount: number; deletedIds: string[] }> {
+  if (isMysqlMode()) return mysqlDeleteProductsByName(nameQuery);
   const deletedIds: string[] = [];
   try {
     const productsCol = collection(db, 'products');
@@ -585,6 +626,7 @@ export async function deleteProductsByNameFromFirestore(nameQuery: string): Prom
  * Fetches all products currently stored in Firestore.
  */
 export async function fetchProductsFromFirestore(): Promise<Product[]> {
+  if (isMysqlMode()) return mysqlFetchProducts();
   try {
     const productsCol = collection(db, 'products');
     const snapshot = await getDocs(productsCol);
@@ -628,6 +670,7 @@ export async function fetchProductsFromFirestore(): Promise<Product[]> {
  * Subscribes to real-time updates of the 'products' collection in Firestore.
  */
 export function subscribeToProducts(onUpdate: (products: Product[]) => void): () => void {
+  if (isMysqlMode()) return mysqlSubscribeProducts(onUpdate);
   try {
     const productsCol = collection(db, 'products');
     const unsubscribe = onSnapshot(productsCol, (snapshot) => {
@@ -705,6 +748,7 @@ export async function testFirestoreConnection(): Promise<{
   databaseId: string; 
   error?: string 
 }> {
+  if (isMysqlMode()) return mysqlTestConnection();
   try {
     const productsSnap = await getDocs(collection(db, 'products'));
     const categoriesSnap = await getDocs(collection(db, 'categories'));
@@ -729,6 +773,7 @@ export async function testFirestoreConnection(): Promise<{
  * Saves or updates a Category in Firestore 'categories' collection.
  */
 export async function saveCategoryToFirestore(cat: Category): Promise<boolean> {
+  if (isMysqlMode()) return mysqlSaveCategory(cat);
   try {
     const catRef = doc(db, 'categories', cat.id);
     await setDoc(catRef, {
@@ -751,6 +796,7 @@ export async function saveCategoryToFirestore(cat: Category): Promise<boolean> {
  * Subscribes to real-time updates of the 'categories' collection in Firestore.
  */
 export function subscribeToCategories(onUpdate: (categories: Category[]) => void): () => void {
+  if (isMysqlMode()) return mysqlSubscribeCategories(onUpdate);
   try {
     const catCol = collection(db, 'categories');
     const unsubscribe = onSnapshot(catCol, (snapshot) => {
@@ -785,6 +831,7 @@ export function subscribeToCategories(onUpdate: (categories: Category[]) => void
  * Deletes a Category from Firestore 'categories' collection.
  */
 export async function deleteCategoryFromFirestore(categoryId: string): Promise<boolean> {
+  if (isMysqlMode()) return mysqlDeleteCategory(categoryId);
   try {
     const catRef = doc(db, 'categories', categoryId);
     await deleteDoc(catRef);

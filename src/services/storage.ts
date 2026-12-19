@@ -1,6 +1,7 @@
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { storage } from '../lib/firebase';
 import { updateProductInFirestore } from './db';
+import { isMysqlMode, mysqlUploadFile } from './mysqlApi';
 
 // Ensure storage has a reasonable retry timeout (4 seconds instead of 10 minutes)
 try {
@@ -144,6 +145,13 @@ export async function uploadProductImageToFirebaseStorage(
   }
 
   if (onProgress) onProgress(50, 'running');
+
+  // If MySQL/Hostinger mode is enabled, upload directly to public_html/api/upload.php
+  if (isMysqlMode()) {
+    const res = await mysqlUploadFile(optimizedFile, 'products');
+    if (onProgress) onProgress(100, 'success');
+    return res.success && res.url ? res.url : optimizedDataUrl;
+  }
 
   // 3. Attempt Firebase Storage upload with a 7-second timeout
   return new Promise<string>((resolve) => {
@@ -295,6 +303,20 @@ export async function uploadCustomAttachmentToFirebaseStorage(
   }
 
   if (onProgress) onProgress(40, 'running');
+
+  // If MySQL/Hostinger mode is enabled, upload directly to public_html/api/upload.php
+  if (isMysqlMode()) {
+    const res = await mysqlUploadFile(fileToUpload, 'quotes');
+    const uploadedOk = Boolean(res.success && res.url);
+    if (onProgress) onProgress(100, uploadedOk || fallbackDataUrl ? 'success' : 'error');
+    return {
+      url: uploadedOk ? (res.url || '') : '',
+      fallbackDataUrl: fallbackDataUrl || undefined,
+      uploadedToCloud: uploadedOk,
+      fileSize: rawFile.size,
+      fileType: rawFile.type || 'application/octet-stream',
+    };
+  }
 
   return new Promise<CustomAttachmentResult>((resolve) => {
     let isSettled = false;

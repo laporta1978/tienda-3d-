@@ -58,7 +58,8 @@ import {
   Truck,
   Store,
   CreditCard,
-  MapPin
+  MapPin,
+  Download
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { Product, Category } from '../types';
@@ -73,6 +74,8 @@ import {
   updateOrderStatusInFirestore,
   deleteOrderFromFirestore
 } from '../services/db';
+import { isMysqlMode, loginMysqlAdmin, clearMysqlAdminToken, hasMysqlAdminToken } from '../services/mysqlApi';
+import { exportDatabaseToMySqlFile } from '../services/exportToMySql';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { CategoryEditModal } from './CategoryEditModal';
 import { ProductDescription } from './ProductDescription';
@@ -152,6 +155,7 @@ export const AdminStockModal: React.FC = () => {
   } = useCart();
 
   const [isSyncingFirebase, setIsSyncingFirebase] = useState(false);
+  const [isExportingSql, setIsExportingSql] = useState(false);
   const [isSyncingCategories, setIsSyncingCategories] = useState(false);
   const [categoryToEditInAdmin, setCategoryToEditInAdmin] = useState<Category | null>(null);
   const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(null);
@@ -180,9 +184,14 @@ export const AdminStockModal: React.FC = () => {
         error: res.error
       });
       if (res.success) {
-        addToast(`Firebase tienda1 conectado: ${res.productsCount} productos y ${res.categoriesCount} categorías en Firestore`, 'success');
+        addToast(
+          isMysqlMode()
+            ? `MySQL (${res.databaseId}) conectado: ${res.productsCount} productos y ${res.categoriesCount} categorías`
+            : `Firebase tienda1 conectado: ${res.productsCount} productos y ${res.categoriesCount} categorías en Firestore`,
+          'success'
+        );
       } else {
-        addToast(`Aviso Firestore: ${res.error || 'No se pudo leer la base de datos'}`, 'error');
+        addToast(`Aviso DB: ${res.error || 'No se pudo leer la base de datos'}`, 'error');
       }
     } catch (err: any) {
       setDbStatus({
@@ -191,12 +200,15 @@ export const AdminStockModal: React.FC = () => {
         success: false,
         error: err?.message || 'Error de conexión'
       });
-      addToast('Error al verificar conexión con Firebase', 'error');
+      addToast('Error al verificar conexión con la base de datos', 'error');
     }
   };
 
   // --- SUPERVISOR AUTHENTICATION STATE ---
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    if (isMysqlMode()) {
+      return hasMysqlAdminToken();
+    }
     try {
       const activeSession = localStorage.getItem(SUPERVISOR_SESSION_KEY) || sessionStorage.getItem(SUPERVISOR_SESSION_KEY);
       return activeSession === 'true';
@@ -239,13 +251,25 @@ export const AdminStockModal: React.FC = () => {
     return { username: 'supervisor', password: 'thunder3d', role: 'Supervisor General' };
   };
 
-  const handleSupervisorLogin = (e?: React.FormEvent) => {
+  const handleSupervisorLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setAuthError('');
 
+    const cleanPass = authPassword.trim();
+    if (isMysqlMode()) {
+      const result = await loginMysqlAdmin(cleanPass);
+      if (result.success) {
+        setIsAuthenticated(true);
+        setAuthSuccessNotice('¡Sesión de administrador verificada en MySQL!');
+        setTimeout(() => setAuthSuccessNotice(''), 3000);
+      } else {
+        setAuthError(result.error || 'Contraseña incorrecta.');
+      }
+      return;
+    }
+
     const creds = getSupervisorCredentials();
     const cleanUser = authUsername.trim().toLowerCase();
-    const cleanPass = authPassword.trim();
 
     // Valid supervisor usernames: configured username, 'supervisor', 'admin', 'tonga', 'tongathunder'
     const isUserValid = (
@@ -279,6 +303,7 @@ export const AdminStockModal: React.FC = () => {
   };
 
   const handleSupervisorLogout = () => {
+    clearMysqlAdminToken();
     setIsAuthenticated(false);
     setAuthPassword('');
     localStorage.removeItem(SUPERVISOR_SESSION_KEY);
@@ -1251,7 +1276,34 @@ export const AdminStockModal: React.FC = () => {
               ) : (
                 <CloudUpload className="w-3.5 h-3.5 text-amber-600" />
               )}
-              <span>{isSyncingFirebase ? 'Sincronizando...' : 'Subir Catálogo a Firebase'}</span>
+              <span>{isSyncingFirebase ? 'Sincronizando...' : (isMysqlMode() ? 'Subir Catálogo a MySQL' : 'Subir Catálogo a Firebase')}</span>
+            </button>
+
+            <button
+              onClick={async () => {
+                setIsExportingSql(true);
+                try {
+                  const res = await exportDatabaseToMySqlFile(products, categories);
+                  addToast(
+                    `SQL exportado (${res.fileName}): ${res.categoriesCount} categorías, ${res.productsCount} productos, ${res.ordersCount} pedidos, ${res.quotesCount} cotizaciones y ${res.reviewsCount} reseñas.`,
+                    'success'
+                  );
+                } catch {
+                  addToast('No se pudo generar el archivo SQL de exportación.', 'error');
+                } finally {
+                  setIsExportingSql(false);
+                }
+              }}
+              disabled={isExportingSql}
+              className="text-[11px] font-black text-sky-800 bg-sky-50 hover:bg-sky-100 px-3 py-1.5 rounded-xl border border-sky-200 transition-all flex items-center gap-1.5 shadow-xs disabled:opacity-50 cursor-pointer"
+              title="Descarga un archivo .sql con tus datos actuales listo para importar en phpMyAdmin (Hostinger)"
+            >
+              {isExportingSql ? (
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-sky-600" />
+              ) : (
+                <Download className="w-3.5 h-3.5 text-sky-600" />
+              )}
+              <span>{isExportingSql ? 'Exportando SQL...' : 'Exportar SQL (MySQL)'}</span>
             </button>
 
             <a
