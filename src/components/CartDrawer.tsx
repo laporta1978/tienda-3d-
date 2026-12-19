@@ -15,7 +15,8 @@ import {
   AlertCircle,
   ChevronDown,
   Hash,
-  ArrowUpRight
+  ArrowUpRight,
+  Loader2
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { WhatsAppIcon } from './WhatsAppIcon';
@@ -54,6 +55,9 @@ export const CartDrawer: React.FC = () => {
   const [recentlyClearedItems, setRecentlyClearedItems] = useState<CartItem[]>([]);
   const [draftOrderNumber, setDraftOrderNumber] = useState<string>(() => createOrderCode());
   const [lastOrderNumber, setLastOrderNumber] = useState<string | null>(null);
+  const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
+  const [lastOrderSaved, setLastOrderSaved] = useState<boolean | null>(null);
+  const [lastWhatsAppUrl, setLastWhatsAppUrl] = useState<string>('');
 
   // Datos y entrega state
   const [customerName, setCustomerName] = useState('');
@@ -90,8 +94,8 @@ export const CartDrawer: React.FC = () => {
     }
   };
 
-  const handleWhatsAppCartOrder = () => {
-    if (cart.length === 0) return;
+  const handleWhatsAppCartOrder = async () => {
+    if (cart.length === 0 || isSubmittingOrder) return;
 
     if (!customerName.trim()) {
       addToast('Por favor ingresá tu nombre y apellido', 'warning');
@@ -184,21 +188,46 @@ export const CartDrawer: React.FC = () => {
       status: 'en_produccion'
     };
 
-    saveOrderToFirestore(newOrder).catch((err) => {
-      console.warn('No se pudo guardar la orden del carrito en Firestore:', err);
-    });
+    setIsSubmittingOrder(true);
+    const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+    setLastWhatsAppUrl(waUrl);
 
-    // 1. Open WhatsApp with formatted order message
-    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    // Open blank window synchronously inside click handler so popup blockers don't block WhatsApp after await
+    const waWindow = window.open('', '_blank');
+
+    let savedOrderId: string | null = null;
+    try {
+      savedOrderId = await saveOrderToFirestore(newOrder);
+    } catch (err) {
+      console.warn('No se pudo guardar la orden del carrito en la base de datos:', err);
+      savedOrderId = null;
+    } finally {
+      setIsSubmittingOrder(false);
+    }
+
+    const wasSaved = Boolean(savedOrderId);
+    setLastOrderSaved(wasSaved);
+
+    // 1. Navigate to WhatsApp with formatted order message
+    if (waWindow && !waWindow.closed) {
+      waWindow.location.href = waUrl;
+    } else {
+      window.open(waUrl, '_blank');
+    }
 
     // 2. Clear cart immediately as requested
     clearCart();
 
-    // 3. Set order success state and notify user
+    // 3. Set order success state and notify user accurately
     setLastOrderNumber(orderNumber);
     setDraftOrderNumber(createOrderCode());
     setOrderSentSuccess(true);
-    addToast(`¡Pedido #${orderNumber} enviado por WhatsApp!`, 'success');
+
+    if (wasSaved) {
+      addToast(`¡Pedido #${orderNumber} guardado y enviado por WhatsApp!`, 'success');
+    } else {
+      addToast(`No se pudo guardar la orden #${orderNumber} en la base de datos. Igual abrimos WhatsApp para que no pierdas el pedido.`, 'warning');
+    }
   };
 
   if (isCartDisabled) {
@@ -345,9 +374,23 @@ export const CartDrawer: React.FC = () => {
                       El carrito se vació exitosamente
                     </h3>
 
-                    <p className="text-xs text-neutral-600 mb-5 max-w-xs leading-relaxed">
+                    <p className="text-xs text-neutral-600 mb-3 max-w-xs leading-relaxed">
                       Tu pedido fue transferido a WhatsApp con todos los detalles. Limpiamos tu compra del carrito para que quede listo para tu próximo pedido.
                     </p>
+
+                    {lastOrderSaved === true && (
+                      <div className="mb-4 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span>Orden registrada en la base de datos</span>
+                      </div>
+                    )}
+
+                    {lastOrderSaved === false && (
+                      <div className="mb-4 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold flex items-start gap-1.5 text-left max-w-xs">
+                        <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                        <span>No se pudo guardar automáticamente en la base de datos. Verificá que el pedido se haya enviado por WhatsApp.</span>
+                      </div>
+                    )}
 
                     {/* Resumen de lo enviado */}
                     {recentlyClearedItems.length > 0 && (
@@ -378,6 +421,18 @@ export const CartDrawer: React.FC = () => {
 
                     {/* Acciones post-envío */}
                     <div className="w-full space-y-2.5">
+                      {lastWhatsAppUrl && (
+                        <a
+                          href={lastWhatsAppUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full py-3 rounded-2xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-black text-xs uppercase tracking-wider transition-colors shadow-md flex items-center justify-center gap-2"
+                        >
+                          <WhatsAppIcon className="w-4 h-4 fill-white shrink-0" />
+                          <span>Abrir WhatsApp de nuevo</span>
+                        </a>
+                      )}
+
                       <button
                         onClick={() => {
                           setOrderSentSuccess(false);
@@ -739,16 +794,21 @@ export const CartDrawer: React.FC = () => {
                     <button
                       id="cart-whatsapp-order-btn"
                       onClick={handleWhatsAppCartOrder}
-                      className="w-full px-4 py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#20ba5a] text-white transition-all shadow-lg shadow-[#25D366]/25 active:scale-98 flex items-center justify-between gap-3 cursor-pointer text-left"
+                      disabled={isSubmittingOrder}
+                      className="w-full px-4 py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#20ba5a] disabled:opacity-70 disabled:cursor-wait text-white transition-all shadow-lg shadow-[#25D366]/25 active:scale-98 flex items-center justify-between gap-3 cursor-pointer text-left"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <WhatsAppIcon className="w-5 h-5 fill-white shrink-0" />
+                        {isSubmittingOrder ? (
+                          <Loader2 className="w-5 h-5 animate-spin shrink-0" />
+                        ) : (
+                          <WhatsAppIcon className="w-5 h-5 fill-white shrink-0" />
+                        )}
                         <div>
                           <div className="text-[10px] font-black uppercase tracking-wider opacity-90 leading-tight">
-                            Finalizar pedido
+                            {isSubmittingOrder ? 'Guardando orden...' : 'Finalizar pedido'}
                           </div>
                           <div className="text-sm font-black leading-tight">
-                            Enviar por WhatsApp
+                            {isSubmittingOrder ? 'Registrando pedido' : 'Enviar por WhatsApp'}
                           </div>
                         </div>
                       </div>

@@ -14,6 +14,7 @@ import {
   subscribeToCategories,
   seedCategoriesToFirestore
 } from '../services/db';
+import { isMysqlMode } from '../services/mysqlApi';
 
 interface CartContextType {
   cart: CartItem[];
@@ -249,11 +250,12 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           return parsed.filter((c: any) => !deletedIds.has(c.id));
         }
       }
+      if (isMysqlMode()) return [];
       return INITIAL_CATEGORIES.filter(c => !deletedIds.has(c.id));
     } catch (e) {
       console.error('Error loading categories from storage:', e);
     }
-    return INITIAL_CATEGORIES;
+    return isMysqlMode() ? [] : INITIAL_CATEGORIES;
   });
 
   // Products state loaded from localStorage or initialized from INITIAL_PRODUCTS
@@ -268,6 +270,9 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             if (!p || !p.id) return false;
             return !deletedIds.has(p.id);
           });
+          if (isMysqlMode()) {
+            return filteredSaved;
+          }
           const existingIds = new Set(filteredSaved.map((p: any) => p.id));
           const missingDefaults = INITIAL_PRODUCTS.filter(p => !existingIds.has(p.id) && !deletedIds.has(p.id)).map(p => ({
             ...p,
@@ -276,6 +281,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           return [...filteredSaved, ...missingDefaults];
         }
       }
+      if (isMysqlMode()) return [];
       return INITIAL_PRODUCTS.filter(p => !deletedIds.has(p.id)).map(p => ({
         ...p,
         stockCount: p.stockCount ?? (p.inStock ? 15 : 0)
@@ -283,6 +289,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } catch (e) {
       console.error('Error loading products from storage:', e);
     }
+    if (isMysqlMode()) return [];
     return INITIAL_PRODUCTS.map(p => ({
       ...p,
       stockCount: p.stockCount ?? (p.inStock ? 15 : 0)
@@ -341,6 +348,18 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         });
         
         if (validLive.length > 0) {
+          if (isMysqlMode()) {
+            // In MySQL mode, the database is the single source of truth:
+            // never resurrect hardcoded demo products or run unauthenticated migrations.
+            setProducts(validLive);
+            try {
+              localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(validLive));
+            } catch (e) {
+              console.error(e);
+            }
+            return;
+          }
+
           // Automatic migration of legacy prod-179... IDs to human-readable names
           const migratedLive: Product[] = [];
           for (const item of validLive) {
@@ -376,7 +395,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             console.error(e);
           }
         }
-      } else if (!hasAttemptedInitialSeed && firestoreProducts && firestoreProducts.length === 0) {
+      } else if (!isMysqlMode() && !hasAttemptedInitialSeed && firestoreProducts && firestoreProducts.length === 0) {
         // If Firestore 'products' collection is completely empty in tienda1, auto-seed the default catalog
         hasAttemptedInitialSeed = true;
         const initialToSeed = INITIAL_PRODUCTS.map(p => ({
@@ -413,7 +432,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         } catch (e) {
           console.error(e);
         }
-      } else if (!hasAttemptedInitialSeed && firestoreCategories && firestoreCategories.length === 0) {
+      } else if (!isMysqlMode() && !hasAttemptedInitialSeed && firestoreCategories && firestoreCategories.length === 0) {
         hasAttemptedInitialSeed = true;
         const toSeed = INITIAL_CATEGORIES.filter(c => !deletedIds.has(c.id));
         if (toSeed.length > 0) {

@@ -104,10 +104,14 @@ export async function mysqlTestConnection(): Promise<{
 // =========================================================================
 export async function mysqlFetchProducts(): Promise<Product[]> {
   try {
-    const { ok, data } = await apiRequest<{ data?: Product[] }>('productos.php');
-    if (!ok || !Array.isArray(data.data)) return [];
+    const { ok, status, data } = await apiRequest<{ data?: Product[] }>('productos.php');
+    if (!ok || !Array.isArray(data.data)) {
+      console.error(`[MySQL] Error cargando productos (HTTP ${status}):`, data?.error || data);
+      return [];
+    }
     return data.data;
-  } catch {
+  } catch (err) {
+    console.error('[MySQL] Sin conexión al cargar productos:', err);
     return [];
   }
 }
@@ -272,12 +276,17 @@ export async function mysqlSaveOrder(order: OrderDetails): Promise<string | null
       paymentMethod: order.paymentMethod,
       clientTimestamp: order.date || new Date().toISOString(),
     };
-    const { ok, data } = await apiRequest<{ id?: string }>('ordenes.php', {
+    const { ok, status, data } = await apiRequest<{ id?: string }>('ordenes.php', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
-    return ok && data.success ? data.id || null : null;
-  } catch {
+    if (!ok || !data.success) {
+      console.error(`[MySQL] Error guardando orden #${order.orderNumber} (HTTP ${status}):`, data?.error || data);
+      return null;
+    }
+    return data.id || null;
+  } catch (err) {
+    console.error(`[MySQL] Sin conexión al guardar orden #${order.orderNumber}:`, err);
     return null;
   }
 }

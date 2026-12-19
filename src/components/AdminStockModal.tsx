@@ -379,7 +379,7 @@ export const AdminStockModal: React.FC = () => {
     try {
       const fresh = await fetchOrdersFromFirestore();
       setOrders(fresh);
-      addToast(`${fresh.length} órdenes actualizadas desde Firebase tienda1`, 'success');
+      addToast(`${fresh.length} órdenes actualizadas desde ${isMysqlMode() ? 'MySQL' : 'Firebase tienda1'}`, 'success');
     } catch {
       addToast('No se pudieron cargar las órdenes', 'error');
     } finally {
@@ -3312,7 +3312,11 @@ export const AdminStockModal: React.FC = () => {
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs font-black uppercase tracking-wider text-amber-950 font-['Outfit']">
-                        Órdenes de Compra — Firebase <span className="text-[#FF6B2B]">tienda1</span> (Colección: <span className="font-mono text-neutral-800">orders</span>)
+                        {isMysqlMode() ? (
+                          <>Órdenes de Compra — MySQL (Tabla: <span className="font-mono text-neutral-800">ordenes</span>)</>
+                        ) : (
+                          <>Órdenes de Compra — Firebase <span className="text-[#FF6B2B]">tienda1</span> (Colección: <span className="font-mono text-neutral-800">orders</span>)</>
+                        )}
                       </span>
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 text-[10px] font-bold border border-emerald-500/30">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -3336,15 +3340,17 @@ export const AdminStockModal: React.FC = () => {
                     <span>{ordersLoading ? 'Actualizando...' : 'Actualizar Órdenes'}</span>
                   </button>
 
-                  <a
-                    href="https://console.firebase.google.com/project/supple-tree-b9brs/firestore/databases/tienda1/data/~2Forders"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3 py-2 rounded-xl bg-[#111111] hover:bg-[#FF6B2B] text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-xs"
-                  >
-                    <span>Ver en Firebase</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
+                  {!isMysqlMode() && (
+                    <a
+                      href="https://console.firebase.google.com/project/supple-tree-b9brs/firestore/databases/tienda1/data/~2Forders"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-2 rounded-xl bg-[#111111] hover:bg-[#FF6B2B] text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-xs"
+                    >
+                      <span>Ver en Firebase</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  )}
                 </div>
               </div>
 
