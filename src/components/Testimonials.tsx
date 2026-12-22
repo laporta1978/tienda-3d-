@@ -101,7 +101,7 @@ export const Testimonials: React.FC = () => {
     setNewComment('');
     setNewProduct('');
     setNewRating(5);
-    addToast('¡Tu reseña fue publicada y guardada en Firebase!', 'success');
+    addToast('¡Tu reseña fue publicada con éxito!', 'success');
 
     await saveReviewToFirestore(reviewPayload);
   };

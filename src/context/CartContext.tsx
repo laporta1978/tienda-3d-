@@ -556,11 +556,11 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const res = await saveProductToFirestore(newProduct);
     if (res.success) {
       console.log(`[Firestore tienda1] Producto "${newProduct.name}" guardado exitosamente con ID "${cleanId}"`);
-      addToast(`¡Producto "${newProduct.name}" guardado en Firebase (tienda1) como "${cleanId}"!`, 'success');
+      addToast(`¡Producto "${newProduct.name}" guardado con ID "${cleanId}"!`, 'success');
     } else {
-      console.error(`[Firestore tienda1] Error guardando producto "${newProduct.name}":`, res.error);
-      addToast(`Aviso Firebase: ${res.error || 'No se pudo guardar en la nube'}`, 'error');
-      throw new Error(res.error || 'Error al guardar el producto en Firestore');
+      console.error(`[DB] Error guardando producto "${newProduct.name}":`, res.error);
+      addToast(`Aviso: ${res.error || 'No se pudo guardar en la base de datos'}`, 'error');
+      throw new Error(res.error || 'Error al guardar el producto');
     }
 
     return newProduct;
@@ -619,19 +619,19 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const res = await saveProductToFirestore(productToSync);
       success = res.success;
       if (!res.success) {
-        console.warn('Error updating product in Firestore:', res.error);
-        addToast(`Error al actualizar en Firebase: ${res.error}`, 'error');
+        console.warn('Error updating product:', res.error);
+        addToast(`Error al actualizar: ${res.error}`, 'error');
       } else {
-        addToast('Producto actualizado y guardado en Firebase tienda1', 'success');
+        addToast('Producto actualizado correctamente', 'success');
       }
     } else {
       const res = await updateProductInFirestore(productId, updatedFields);
       success = res.success;
       if (!res.success) {
-        console.warn('Error updating product fields in Firestore:', res.error);
-        addToast(`Error al actualizar en Firebase: ${res.error}`, 'error');
+        console.warn('Error updating product fields:', res.error);
+        addToast(`Error al actualizar: ${res.error}`, 'error');
       } else {
-        addToast('Producto actualizado y guardado en Firebase tienda1', 'success');
+        addToast('Producto actualizado correctamente', 'success');
       }
     }
 
@@ -705,7 +705,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     const totalPurged = Math.max(toDeleteIds.length, res.deletedCount);
-    addToast(`Se eliminaron ${totalPurged} productos coincidentes con "${term}" de Firebase tienda1`, 'success');
+    addToast(`Se eliminaron ${totalPurged} productos coincidentes con "${term}"`, 'success');
     return totalPurged;
   };
 
@@ -754,7 +754,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.log('Default products synchronized to Firestore');
     }).catch(e => console.warn(e));
 
-    addToast('Catálogo restablecido y sincronizado con Firebase', 'info');
+    addToast('Catálogo restablecido y sincronizado con la base de datos', 'info');
   };
 
   const setAllProductsOnDemand = async () => {
@@ -806,7 +806,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const syncAllProductsToFirestore = async (): Promise<number> => {
-    addToast('Sincronizando catálogo completo con nombres legibles en Firebase tienda1...', 'info');
+    addToast('Sincronizando catálogo completo con la base de datos...', 'info');
     try {
       // Ensure all products have clean, readable IDs matching their name and remove old prod- IDs
       const sanitized = products.map((p) => {
@@ -828,11 +828,11 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       
       if (prodCount > 0 || catCount > 0) {
         addToast(
-          `¡Catálogo sincronizado con éxito! (${prodCount} productos guardados con sus nombres legibles en Firestore tienda1)`,
+          `¡Catálogo sincronizado con éxito! (${prodCount} productos guardados)`,
           'success'
         );
       } else {
-        addToast('No se pudieron sincronizar los productos con Firebase', 'error');
+        addToast('No se pudieron sincronizar los productos', 'error');
       }
       return prodCount;
     } catch (err: any) {
@@ -958,10 +958,10 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const syncAllCategoriesToFirestore = async (): Promise<number> => {
-    addToast('Sincronizando categorías con Firebase tienda1...', 'info');
+    addToast('Sincronizando categorías con la base de datos...', 'info');
     const count = await seedCategoriesToFirestore(categories);
     if (count > 0) {
-      addToast(`¡${count} categorías sincronizadas en Firebase (tienda1)!`, 'success');
+      addToast(`¡${count} categorías sincronizadas!`, 'success');
     } else {
       addToast('No se pudieron sincronizar las categorías', 'error');
     }
@@ -1063,7 +1063,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       return true;
     } else if (cleanCode === 'THUNDER20') {
       setAppliedCoupon({ code: 'THUNDER10', percent: 10 });
-      addToast('¡Cupón aplicado! 10% OFF en tu primer pedido', 'success');
+      addToast('¡Cupón aplicado! 10% OFF promocional', 'success');
       return true;
     } else if (cleanCode === 'ENVIOCABA') {
       setAppliedCoupon({ code: 'ENVIOCABA', percent: 15 });
@@ -1088,7 +1088,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   if (selectedShipping === 'retiro_taller') {
     shippingCost = 0;
   } else if (selectedShipping === 'caba_express') {
-    shippingCost = subtotal >= 35000 ? 0 : 2800;
+    shippingCost = subtotal >= 100000 ? 0 : 2800;
   } else if (selectedShipping === 'correo_argentino') {
     shippingCost = subtotal >= 45000 ? 0 : 4500;
   }
@@ -1112,7 +1112,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       discount,
       shippingCost,
       total,
-      paymentMethod: customer.paymentMethod === 'mercadopago' ? 'Mercado Pago' : customer.paymentMethod === 'transferencia' ? 'Transferencia Bancaria (-10%)' : 'Efectivo contra entrega',
+      paymentMethod: customer.paymentMethod === 'mercadopago' ? 'Mercado Pago' : customer.paymentMethod === 'transferencia' ? 'Transferencia Bancaria' : 'Efectivo contra entrega',
       status: 'en_produccion'
     };
 

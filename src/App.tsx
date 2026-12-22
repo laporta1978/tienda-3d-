@@ -25,6 +25,7 @@ import { AdminStockModal } from './components/AdminStockModal';
 import { UserModal } from './components/UserModal';
 import { ToastContainer } from './components/ToastContainer';
 import { WhatsAppIcon } from './components/WhatsAppIcon';
+import { ScrollControls } from './components/ScrollControls';
 
 const MainLayout: React.FC = () => {
   const { currentView, whatsappNumber, isCartDisabled, setIsAdminOpen, setAdminEditProduct } = useCart();
@@ -163,6 +164,9 @@ const MainLayout: React.FC = () => {
           ¡Chateá con el taller 3D!
         </span>
       </button>
+
+      {/* Floating Scroll Up / Down Arrows */}
+      <ScrollControls />
 
       {/* Modals & Feedback */}
       <CartDrawer />

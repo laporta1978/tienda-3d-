@@ -89,19 +89,19 @@ export const Header: React.FC = () => {
           : 'bg-[#FDFCF0] border-b border-[#EAE7DC] py-4'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-2 sm:gap-4">
           
           {/* Logo */}
           <button
             id="brand-logo-button"
             onClick={() => handleNavClick('hero')}
-            className="flex items-center justify-center text-left group focus:outline-none cursor-pointer shrink-0"
+            className="flex items-center justify-center text-left group focus:outline-none cursor-pointer min-w-0 shrink sm:shrink-0"
           >
             <img
               src="/assets/aistudio/logo-thunder-3d_96b73990.png"
               alt="Thunder 3D - Soluciones de Impresión"
-              className="h-20 sm:h-24 w-auto object-contain -my-2 sm:-my-3 group-hover:scale-105 transition-transform duration-200"
+              className="h-11 sm:h-20 lg:h-24 w-auto max-w-[145px] sm:max-w-none object-contain my-0 sm:-my-2 lg:-my-3 group-hover:scale-105 transition-transform duration-200"
             />
           </button>
 
@@ -401,7 +401,7 @@ export const Header: React.FC = () => {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-black text-neutral-800 group-hover:text-emerald-700">Info Mayoristas</span>
-                            <span className="text-[9px] font-black uppercase bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">Hasta 40% OFF</span>
+                            <span className="text-[9px] font-black uppercase bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">Hasta 20% OFF</span>
                           </div>
                           <div className="text-[10px] text-neutral-400 font-normal truncate">Reventa, comercios y lotes</div>
                         </div>
@@ -415,7 +415,7 @@ export const Header: React.FC = () => {
           </nav>
 
           {/* Action Icons */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             
             {/* Buscador de Productos */}
             <button
@@ -423,7 +423,7 @@ export const Header: React.FC = () => {
               onClick={() => setIsSearchOpen(true)}
               aria-label="Buscar productos"
               title="Buscar productos"
-              className="w-10 h-10 rounded-full bg-white/80 border border-[#E5E3D8] flex items-center justify-center text-neutral-700 hover:text-[#FF6B2B] hover:border-[#FF6B2B]/40 hover:bg-white transition-all relative shadow-xs cursor-pointer"
+              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-white/80 border border-[#E5E3D8] flex items-center justify-center text-neutral-700 hover:text-[#FF6B2B] hover:border-[#FF6B2B]/40 hover:bg-white transition-all relative shadow-xs cursor-pointer"
             >
               <Search className="w-4 h-4" />
             </button>
@@ -436,7 +436,7 @@ export const Header: React.FC = () => {
                 handleNavClick('productos');
               }}
               aria-label="Ver favoritos"
-              className="flex w-10 h-10 rounded-full bg-white/80 border border-[#E5E3D8] items-center justify-center text-neutral-700 hover:text-rose-600 hover:border-rose-300 hover:bg-white transition-all relative shadow-xs"
+              className="flex w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-white/80 border border-[#E5E3D8] items-center justify-center text-neutral-700 hover:text-rose-600 hover:border-rose-300 hover:bg-white transition-all relative shadow-xs"
               title={favorites.length > 0 ? `${favorites.length} productos favoritos guardados` : 'Ver favoritos'}
             >
               <Heart className={`w-4 h-4 ${favorites.length > 0 ? 'text-rose-500 fill-rose-500' : ''}`} />
@@ -453,7 +453,7 @@ export const Header: React.FC = () => {
                 id="header-cart-button"
                 onClick={() => setIsCartOpen(true)}
                 aria-label="Abrir carrito de compra"
-                className="relative w-10 h-10 rounded-full bg-white/80 border border-[#E5E3D8] hover:border-[#FF6B2B] flex items-center justify-center text-neutral-700 hover:text-[#FF6B2B] hover:bg-white transition-all shadow-xs cursor-pointer group"
+                className="relative w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-white/80 border border-[#E5E3D8] hover:border-[#FF6B2B] flex items-center justify-center text-neutral-700 hover:text-[#FF6B2B] hover:bg-white transition-all shadow-xs cursor-pointer group"
               >
                 <ShoppingCart className="w-4 h-4 group-hover:scale-110 transition-transform" />
                 {totalItems > 0 && (
@@ -468,7 +468,7 @@ export const Header: React.FC = () => {
             <button
               id="header-mobile-menu-toggle"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden w-10 h-10 rounded-full bg-white/80 border border-[#E5E3D8] flex items-center justify-center text-neutral-700 hover:bg-white transition-colors"
+              className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-white/80 border border-[#E5E3D8] flex items-center justify-center text-neutral-700 hover:bg-white transition-colors cursor-pointer"
               aria-label="Abrir menú"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -735,7 +735,7 @@ export const Header: React.FC = () => {
                       Info compras mayoristas
                     </span>
                     <span className="text-[10px] bg-emerald-600 text-white font-extrabold px-1.5 py-0.5 rounded">
-                      40% OFF
+                      20% OFF
                     </span>
                   </button>
                 </div>

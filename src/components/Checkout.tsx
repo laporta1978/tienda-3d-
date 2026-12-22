@@ -386,7 +386,7 @@ export const Checkout: React.FC = () => {
                     <div className="font-black text-xs text-[#111111] mb-0.5">Moto CABA Express</div>
                     <div className="text-[11px] text-neutral-500 font-medium">24/48 hs en Capital Federal</div>
                     <div className="text-xs font-black text-[#FF6B2B] mt-1">
-                      {subtotal >= 35000 ? 'GRATIS' : '$2.800'}
+                      {subtotal >= 100000 ? 'GRATIS' : '$2.800'}
                     </div>
                   </button>
 
@@ -559,7 +559,7 @@ export const Checkout: React.FC = () => {
                     </div>
                   </label>
 
-                  {/* Transfer Option with Extra 10% */}
+                  {/* Transfer Option */}
                   <label className={`block p-3.5 rounded-2xl border cursor-pointer transition-all ${
                     formData.paymentMethod === 'transferencia'
                       ? 'border-[#0D7E66] bg-[#0D7E66]/10 ring-1 ring-[#0D7E66]'
@@ -581,17 +581,14 @@ export const Checkout: React.FC = () => {
                         <div>
                           <div className="font-black text-xs text-[#111111] flex items-center gap-2">
                             <span>Depósito / Transferencia Bancaria</span>
-                            <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-black uppercase">
-                              10% EXTRA OFF
-                            </span>
                           </div>
                           <div className="text-[11px] text-neutral-500 font-medium">
                             Transferí y enviá el comprobante por WhatsApp.
                           </div>
                         </div>
                       </div>
-                      <span className="text-xs font-black text-emerald-600">
-                        ${Math.round(total * 0.9).toLocaleString('es-AR')}
+                      <span className="text-xs font-black text-[#111111]">
+                        ${total.toLocaleString('es-AR')}
                       </span>
                     </div>
 
@@ -696,13 +693,6 @@ export const Checkout: React.FC = () => {
                     </div>
                   )}
 
-                  {formData.paymentMethod === 'transferencia' && (
-                    <div className="flex justify-between text-emerald-600 font-bold">
-                      <span>Descuento Transferencia (-10%)</span>
-                      <span>-${Math.round(total * 0.1).toLocaleString('es-AR')}</span>
-                    </div>
-                  )}
-
                   <div className="flex justify-between text-neutral-600">
                     <span>Envío</span>
                     <span className="font-bold">
@@ -713,7 +703,7 @@ export const Checkout: React.FC = () => {
                   <div className="flex justify-between text-lg font-black font-['Outfit'] text-[#111111] pt-3 border-t border-[#EAE7DC]">
                     <span>Total a Pagar</span>
                     <span className="text-[#FF6B2B] text-2xl font-black">
-                      ${(formData.paymentMethod === 'transferencia' ? Math.round(total * 0.9) : total).toLocaleString('es-AR')}
+                      ${total.toLocaleString('es-AR')}
                     </span>
                   </div>
                 </div>

@@ -7,114 +7,113 @@ Aplicación web e-commerce y vitrina interactiva para **Thunder 3D Impresiones**
 ## 1. Stack Tecnológico
 
 - **Frontend:** React 19 + TypeScript (`~5.8`)
-- **Build & Dev Server:** Vite 6 (puerto `3000`)
+- **Build & Dev Server:** Vite 6 (puerto `3000` en desarrollo)
 - **Estilos:** Tailwind CSS v4 (`@tailwindcss/vite`) + diseño modular estilo *Bento Grid* (`#FDFCF0`, `#111111`, `#FF6B2B`)
 - **Animaciones e Interacción:** `motion` (Framer Motion), `lucide-react`, `canvas-confetti`
-- **Base de Datos en Tiempo Real:** Firebase Firestore (base de datos nombrada `tienda1`)
 - **Tipografías:** `Outfit` (títulos) y `Plus Jakarta Sans` (cuerpo)
-- **Backend Alternativo (opcional):** scripts PHP/SQL de referencia en `backend_php/` para despliegues tradicionales tipo Hostinger
+- **Backend & Base de Datos:** API REST en **PHP 8+** con **MySQL** (`backend_php/`), lista para **XAMPP** (local) y hosting tradicional (**Hostinger**, **DonWeb**, **WNPower**, etc.)
 
 ---
 
 ## 2. Arquitectura General y Navegación
 
-La aplicación está envuelta en un contexto global (`src/context/CartContext.tsx`) que administra el catálogo en tiempo real desde Firestore, categorías, carrito, favoritos, cupones de descuento, notificaciones *toast*, modo bajo demanda/WhatsApp y vistas principales (`shop`, `checkout`, `order-success`).
+La aplicación está envuelta en un contexto global (`src/context/CartContext.tsx`) que administra el catálogo, categorías, carrito, favoritos, cupones de descuento, notificaciones *toast*, modo bajo demanda/WhatsApp y vistas principales (`shop`, `checkout`).
+
+La base de datos **MySQL** actúa como única fuente de verdad para productos y categorías cuando está configurada en `.env.production` (`VITE_BACKEND_MODE=mysql` y `VITE_MYSQL_API_URL=/api`).
 
 ### Barra Superior y Encabezado Persistente
 - **`TopBar.tsx`**: Cinta superior oscura con anuncios rotativos animados (envíos en CABA 24/48 hs, filamentos eco-friendly, atención por WhatsApp, 10% OFF por transferencia) y acceso visual al cupón **`THUNDER10`**.
-- **`Header.tsx`**: Encabezado *sticky* con efecto vidrio (`backdrop-blur`), logotipo oficial de **Thunder 3D · Soluciones de Impresión**, menús desplegables (**Productos**, **Servicio**, **Más Info**), buscador rápido, favoritos, botón de carrito y menú móvil adaptable.
+- **`Header.tsx`**: Encabezado *sticky* con efecto vidrio (`backdrop-blur`), logotipo oficial de **Thunder 3D · Soluciones de Impresión**, menús desplegables (**Productos**, **Servicio**, **Más Info**), buscador rápido, favoritos, botón de carrito y botón de menú móvil (`#header-mobile-menu-toggle`) optimizado para pantallas angostas (`320px+`) para que nunca se desborde ni quede oculto.
 
 ---
 
-## 3. Análisis de Todas las Páginas y Secciones (`MainLayout`)
+## 3. Secciones Principales (`MainLayout`)
 
-Cuando `currentView === 'shop'`, la página principal presenta **13 secciones principales** en secuencia vertical, seguidas por el pie de página y el botón flotante de WhatsApp:
+Cuando `currentView === 'shop'`, la página principal presenta **13 secciones** en secuencia vertical, seguidas por el pie de página y controles flotantes:
 
-### 1. Portada Principal — `#hero` (`Hero.tsx`)
-- Tarjeta principal en formato Bento con propuesta de valor (*"Impresiones 3D para tu mundo"*), botón de acción hacia el catálogo (`#productos`) e indicadores clave del taller en CABA.
-- Tarjeta lateral con vista previa interactiva del producto destacado y acceso directo a su ficha rápida.
+1. **Portada Principal — `#hero` (`Hero.tsx`)**  
+   Tarjeta principal en formato Bento con propuesta de valor, acceso al catálogo (`#productos`) y tarjeta lateral que muestra el producto marcado como **Destacado** (estrella). Si ningún producto está destacado, muestra una tarjeta institucional de **Taller Thunder 3D** con botón **Ver catálogo**.
+2. **Beneficios Diferenciales — `#beneficios` (`Benefits.tsx`)**  
+   Grilla modular de ventajas del servicio: calidad de capas, filamentos eco-friendly, fabricación rápida, asesoramiento personalizado y envíos en CABA.
+3. **Colecciones por Categoría — `#categorias` (`Categories.tsx`)**  
+   Grilla visual de categorías activas cargadas desde MySQL (`jarras`, `ceramica`, `cortantes`, `mate`, `llaveros`, `botellas-cortadas`, `personalizados`, etc.) con contador real de productos y filtrado directo sobre `#productos`.
+4. **Catálogo de Productos — `#productos` (`ProductGrid.tsx` + `ProductCard.tsx`)**  
+   Buscador en tiempo real, filtros por categoría, **Ofertas Especiales**, **Favoritos**, stock y ordenamiento.  
+   Cada tarjeta (`ProductCard.tsx`) incluye galería interactiva de fotos sobre la imagen, favoritos, badges de descuento/material, vista rápida y un pie en dos filas (precio arriba y botones **Agregar** / **Consultar** en grilla de 2 columnas iguales) para evitar que el texto **"Consultar"** se corte en pantallas chicas.
+5. **Banner Promocional (`PromoBanner.tsx`)**  
+   Bloque oscuro destacado con el cupón **`THUNDER10`** (10% OFF), copia al portapapeles con confirmación *toast* y marquesina de beneficios.
+6. **Guía de Compra — `#como-comprar` (`HowItWorks.tsx`)**  
+   Flujo explicado en 4 pasos.
+7. **Cotizador y Servicio a Medida — `#personalizados` (`CustomProduct.tsx`)**  
+   Configurador rápido para proyectos personalizados con tipo de pieza, material (`PLA+`, `PETG`, `TPU Flexible`), color y archivo adjunto de referencia. Guarda la solicitud en la base de datos y abre WhatsApp con el resumen.
+8. **Proyectos Recientes a Medida — `#proyectos` (`RecentProjects.tsx`)**  
+   Galería Bento filtrable por rubro alimentada desde `src/data/recentProjects.ts`, con modal de detalle técnico y botón de cotización por WhatsApp.
+9. **Testimonios de Clientes — `#testimonios` (`Testimonials.tsx`)**  
+   Reseñas verificadas con filtros, votos útiles (*likes*) y modal para publicar nuevas valoraciones.
+10. **Sobre el Taller — `#nosotros` (`AboutSection.tsx`)**  
+    Historia de **Thunder 3D Impresiones** en República de Mataderos (CABA), materiales biodegradables y precisión FDM.
+11. **Compras Mayoristas y Eventos — `#mayoristas` (`WholesaleSection.tsx`)**  
+    Selector de packs por volumen, beneficios incluidos, muestras reales y contacto mayorista.
+12. **Preguntas Frecuentes — `#faq` (`FAQSection.tsx`)**  
+    Acordeón interactivo con buscador y filtros temáticos.
+13. **Contacto Directo — `#contacto` (`ContactSection.tsx`)**  
+    Canales de atención y formulario de consulta guardado en la base de datos.
 
-### 2. Beneficios Diferenciales — `#beneficios` (`Benefits.tsx`)
-- Grilla modular de 5 tarjetas que resumen las ventajas del servicio: calidad de capas, filamentos eco-friendly, fabricación rápida, asesoramiento personalizado y envíos en CABA.
-
-### 3. Colecciones por Categoría — `#categorias` (`Categories.tsx`)
-- Grilla visual de categorías activas cargadas dinámicamente desde `CartContext` / Firestore (`jarras`, `ceramica`, `cortantes`, `mate`, `llaveros`, `botellas-cortadas`, `personalizados`, etc.).
-- Cada tarjeta muestra su foto de portada, cantidad actualizada de productos, ícono representativo y filtra automáticamente `#productos` al hacer clic.
-
-### 4. Catálogo de Productos — `#productos` (`ProductGrid.tsx` + `ProductCard.tsx`)
-- Buscador integrado en tiempo real por nombre, descripción, categoría, etiquetas o material de impresión (`PLA+`, `PETG`, `TPU`, etc.).
-- Filtros rápidos por categoría, **Ofertas Especiales**, **Favoritos**, disponibilidad de stock y ordenamiento por precio, calificación o destacados.
-- **`ProductCard.tsx`**: Tarjeta interactiva con cambio de fotos directo sobre la tarjeta (clic/toque sobre la imagen, flechas anterior/siguiente y puntos indicadores), botón de favoritos, badges de descuento/material, vista rápida y encargo directo por WhatsApp o carrito.
-
-### 5. Banner Promocional — (`PromoBanner.tsx`)
-- Bloque oscuro destacado con el cupón de bienvenida **`THUNDER10`** (10% OFF en el primer pedido), botón de copiado al portapapeles con confirmación *toast* y marquesina animada de beneficios vigentes.
-
-### 6. Guía de Compra — `#como-comprar` (`HowItWorks.tsx`)
-- Flujo explicado en 4 pasos (*Elegí tu producto o diseño → Consultá o personalizá → Impresión en taller 3D → Envío en CABA o retiro*).
-
-### 7. Cotizador y Servicio a Medida — `#personalizados` (`CustomProduct.tsx`)
-- Simulador rápido para proyectos personalizados donde el cliente selecciona tipo de pieza, material (`PLA+`, `PETG`, `TPU Flexible`), color y archivo adjunto de referencia.
-- Registra la solicitud en Firestore (`custom_quotes`) y abre WhatsApp con el detalle formateado.
-
-### 8. Proyectos Recientes a Medida — `#proyectos` (`RecentProjects.tsx`)
-- Galería Bento filtrable por rubro (*Arquitectura & Maquetas*, *Ingeniería & Prototipos*, *Letreros en 3D*, *Trofeos & Premiaciones 3D*, *Arte & Decoración*) alimentada desde `src/data/recentProjects.ts`.
-- Incluye modal de detalle técnico con especificaciones de impresión (altura de capa, relleno, peso, tecnología y tiempo de fabricación) y botón de cotización por WhatsApp.
-
-### 9. Testimonios de Clientes — `#testimonios` (`Testimonials.tsx`)
-- Grilla de reseñas verificadas con filtros por tipo de producto, contador de votos útiles (*likes*) y suscripción en tiempo real a nuevas reseñas almacenadas en Firestore (`reviews`).
-- Incluye modal para que los clientes publiquen nuevas valoraciones con calificación por estrellas.
-
-### 10. Sobre el Taller — `#nosotros` (`AboutSection.tsx`)
-- Historia de **Thunder 3D Impresiones** en Mataderos (CABA), enfoque en filamentos biodegradables derivados del almidón de maíz y precisión FDM calibrada (`0.15 mm`).
-
-### 11. Compras Mayoristas y Eventos — `#mayoristas` (`WholesaleSection.tsx`)
-- Sección orientada a empresas, clubes, eventos y comercios (*"Eventos, Souvenirs y Regalos Empresariales"*).
-- Selector de niveles/packs por volumen con precios escalonados, listado de beneficios incluidos, galería de muestras reales (llaveros y jarras personalizadas) y botón de contacto mayorista.
-
-### 12. Preguntas Frecuentes — `#faq` (`FAQSection.tsx`)
-- Acordeón interactivo con buscador y filtros temáticos (*Materiales & Cuidados*, *Envíos & Entregas*, *Personalizados*, *Mayoristas*).
-
-### 13. Contacto Directo — `#contacto` (`ContactSection.tsx`)
-- Canales de atención (WhatsApp, correo, ubicación y horarios en CABA) junto a un formulario de consulta que guarda los mensajes en la colección `contact_messages` de Firestore.
-
-### Pie de Página (`Footer.tsx`) y Botón Flotante
-- **`Footer.tsx`**: Incluye el logotipo blanco transparente sobre fondo `#111111`, resumen institucional, enlaces a redes sociales, accesos rápidos al catálogo, medios de pago/envío y acceso al panel de administración.
-- **Botón flotante de WhatsApp** (en `App.tsx`): Acceso permanente en esquina inferior izquierda para chatear con el taller.
+### Pie de Página (`Footer.tsx`) y Controles Flotantes
+- **`Footer.tsx`**: Logotipo blanco transparente sobre `#111111`, enlaces rápidos y accesos directos oficiales:
+  - **WhatsApp:** `https://wa.me/5491126718294`
+  - **Instagram:** `https://www.instagram.com/thunders.3ds/`
+  - **Facebook:** `https://www.facebook.com/thunders.3ds/`
+  - **Email (Gmail directo en navegador):** `tongathunder@gmail.com`
+- **Botón flotante de WhatsApp** (`App.tsx`): Esquina inferior izquierda.
+- **Flechas flotantes subir / bajar** (`ScrollControls.tsx`): Esquina inferior derecha, con desplazamiento suave y estado dinámico mediante `ResizeObserver` para reflejar con precisión el inicio y el final de la página.
 
 ---
 
-## 4. Vista de Checkout y Modales Interactivos
+## 4. Vista de Checkout, Modales y Panel de Administración
 
 ### Vista de Checkout (`Checkout.tsx`)
-Se activa cuando `currentView === 'checkout'` (si el carrito está habilitado):
-- Formulario de datos del comprador, selección de barrio en CABA y método de entrega (**CABA Express**, **Correo Argentino**, **Retiro en Taller**).
-- Medios de pago configurados con iconografía dedicada (`PaymentLogos.tsx`): **Mercado Pago**, **Transferencia Bancaria** (con copia rápida de CBU/alias) y **Efectivo**.
-- Confirmación visual con `canvas-confetti`, generación de número de orden (`#TH-...`), almacenamiento en Firestore (`orders`) y envío del resumen por WhatsApp.
+Activa cuando `currentView === 'checkout'` (si el carrito está habilitado):
+- Datos del comprador, barrio en CABA y método de entrega (**CABA Express**, **Correo Argentino**, **Retiro en Taller**).
+- Medios de pago con íconos dedicados (`PaymentLogos.tsx`): **Mercado Pago**, **Transferencia Bancaria** y **Efectivo**.
+- Confirmación visual con `canvas-confetti`, generación de número de orden (`#TH-...`), guardado en MySQL y envío por WhatsApp.
 
 ### Modales del Sistema
 | Componente | Función Principal |
 | :--- | :--- |
-| `QuickViewModal.tsx` | Ficha detallada de producto, galería con zoom (`ProductImageZoom.tsx`), selector de color/cantidad, especificaciones técnicas y botón de agregar al carrito o pedir por WhatsApp. |
-| `CartDrawer.tsx` | Carrito lateral deslizante con edición de cantidades, eliminación de ítems, aplicación de cupones y transición al checkout. |
-| `SearchModal.tsx` | Modal de búsqueda global instantánea sobre todo el catálogo. |
-| `CustomOrderModal.tsx` | Modal dedicado para enviar pedidos y cotizaciones personalizadas desde cualquier botón CTA del sitio. |
-| `AdminStockModal.tsx` | Panel protegido para supervisores del taller con gestión de inventario, stock, precios, creación/edición de productos, administración de categorías/portadas (`CategoryEditModal.tsx`) y sincronización manual o masiva con Firestore. |
-| `UserModal.tsx` | Seguimiento de pedidos por número de orden en Firestore y preferencias locales del usuario. |
-| `ToastContainer.tsx` | Sistema de alertas flotantes no intrusivas (`success`, `info`, `warning`, `error`). |
+| `QuickViewModal.tsx` | Ficha detallada de producto, zoom (`ProductImageZoom.tsx`), selector de color/cantidad, descripción formateada (`ProductDescription.tsx`) y pedido por carrito o WhatsApp. |
+| `CartDrawer.tsx` | Carrito lateral con edición de cantidades, cupones y envío asíncrono de pedidos por WhatsApp (evita doble envío, abre la pestaña sin bloqueos de pop-up, informa si el pedido se guardó correctamente y ofrece enlace directo de respaldo). |
+| `SearchModal.tsx` | Buscador global instantáneo sobre el catálogo. |
+| `CustomOrderModal.tsx` | Modal para enviar pedidos y cotizaciones personalizadas. |
+| `AdminStockModal.tsx` | Panel protegido para gestionar productos, precios, ofertas, **Destacado** (estrella), stock, categorías/portadas (`CategoryEditModal.tsx`), pedidos, cotizaciones y configuración general en la base de datos. |
+| `UserModal.tsx` | Seguimiento de pedidos por número de orden (`#TH-...`). |
+| `ToastContainer.tsx` | Alertas flotantes no intrusivas (`success`, `info`, `warning`, `error`). |
+
+### Cómo abrir el Panel de Administración
+Podés ingresar mediante cualquiera de estos métodos:
+- URL: `?admin=1`, `#admin`, `#/admin` o `/admin`
+- Atajo de teclado: `F9`, `Alt + Shift + 3` o escribir `admin` fuera de un campo de texto
+- Móvil / pie de página: **5 toques** seguidos sobre el texto de copyright del footer
 
 ---
 
-## 5. Integración con Firebase (`tienda1`)
+## 5. Backend PHP + MySQL
 
-Configurada en `firebase-applet-config.json`, `src/services/firebase.ts`, `src/services/db.ts`, `firebase-blueprint.json` y `firestore.rules`:
+Configurado mediante `.env.production` en la raíz del proyecto:
 
-- **`products`**: Catálogo completo, precios, ofertas, galerías, colores, materiales y stock en tiempo real (`onSnapshot`).
-- **`categories`**: Colecciones e imágenes de portada sincronizadas en vivo.
-- **`orders`**: Registro de pedidos confirmados desde el checkout y consulta por número de orden.
-- **`custom_quotes`**: Cotizaciones enviadas desde el configurador a medida.
-- **`reviews`**: Reseñas de clientes publicadas y sincronizadas en la sección de testimonios.
-- **`contact_messages`**: Consultas enviadas desde la sección de contacto.
-- **`subscribers`**: Suscriptores registrados.
+```env
+VITE_BACKEND_MODE=mysql
+VITE_MYSQL_API_URL=/api
+```
+
+Archivos clave en `backend_php/`:
+- `schema.sql`: crea las 7 tablas (`categorias`, `productos`, `ordenes`, `cotizaciones`, `resenas`, `contacto`, `suscriptores`).
+- `config.example.php`: plantilla para crear `api/config.php` con credenciales reales, `allowed_origins`, `token_secret` y `admin_password_hash` (bcrypt).
+- `db.php`: conexión PDO y helper JSON con `JSON_INVALID_UTF8_SUBSTITUTE`.
+- Endpoints: `login.php`, `health.php`, `productos.php`, `categorias.php`, `ordenes.php`, `cotizaciones.php`, `resenas.php`, `contacto.php`, `suscriptores.php`, `upload.php`.
+- Seguridad: `.htaccess` (protege `config.php` y `schema.sql`) y `uploads.htaccess` (renombrar a `.htaccess` dentro de `uploads/`).
+
+Para la guía completa paso a paso de XAMPP y Hostinger/DonWeb/WNPower, ver [`backend_php/INSTRUCCIONES_HOSTINGER.md`](backend_php/INSTRUCCIONES_HOSTINGER.md).
 
 ---
 
@@ -122,46 +121,56 @@ Configurada en `firebase-applet-config.json`, `src/services/firebase.ts`, `src/s
 
 ```text
 ├── public/
-│   └── assets/aistudio/       # Imágenes subidas, fotos de productos, proyectos y logotipos
+│   └── assets/aistudio/          # Logotipos, fotos de productos y proyectos
 ├── src/
-│   ├── components/            # Secciones de la tienda, tarjetas, modales y checkout
+│   ├── components/               # Secciones, tarjetas, header, footer, scroll y modales
 │   ├── context/
-│   │   └── CartContext.tsx    # Estado global de tienda, carrito, favoritos y admin
+│   │   └── CartContext.tsx       # Estado global de tienda, carrito, favoritos y admin
 │   ├── data/
-│   │   ├── products.ts        # Catálogo inicial, categorías, beneficios, FAQ y mayoristas
-│   │   ├── recentProjects.ts  # Galería de proyectos a medida
-│   │   └── testimonials.ts    # Reseñas iniciales y métricas
+│   │   ├── products.ts           # Estructura de datos y textos base (beneficios, FAQ, mayoristas)
+│   │   ├── recentProjects.ts     # Galería de proyectos a medida
+│   │   └── testimonials.ts       # Reseñas iniciales y métricas
 │   ├── services/
-│   │   ├── firebase.ts        # Inicialización de Firestore ('tienda1') y CRUD catálogo
-│   │   ├── db.ts              # Operaciones de órdenes, cotizaciones, reseñas y contacto
-│   │   └── storage.ts         # Utilidades de almacenamiento
-│   ├── types.ts               # Definiciones TypeScript de productos, categorías y órdenes
-│   ├── App.tsx                # Layout principal y orquestación de secciones y modales
-│   └── index.css              # Tokens Bento Grid y configuración de Tailwind CSS v4
-├── backend_php/               # Scripts PHP/MySQL opcionales para hosting tradicional
-├── firebase-blueprint.json    # Esquema documental de colecciones Firestore
-├── firestore.rules            # Reglas de seguridad de Firestore
-├── index.html                 # Punto de entrada HTML y fuentes Google Fonts
-└── package.json               # Dependencias y scripts de desarrollo/compilación
+│   │   ├── mysqlApi.ts           # Cliente REST para API PHP/MySQL
+│   │   ├── db.ts                 # Capa de operaciones de órdenes, cotizaciones, reseñas y contacto
+│   │   ├── storage.ts            # Subida y gestión de archivos en uploads/
+│   │   └── exportToMySql.ts      # Exportador SQL compatible con MySQL
+│   ├── types.ts                  # Tipos TypeScript
+│   ├── App.tsx                   # Layout principal y controles flotantes
+│   └── index.css                 # Tokens y Tailwind CSS v4
+├── backend_php/                  # API PHP + esquema SQL + guía de despliegue
+├── index.html                    # Entrada HTML y Google Fonts
+└── package.json                  # Dependencias y scripts
 ```
 
 ---
 
-## 7. Scripts Disponibles
+## 7. Scripts y Actualización Local (XAMPP)
 
 ```bash
-# Instalar dependencias
+# Instalar dependencias (solo la primera vez o cuando se agregan paquetes)
 npm install
 
-# Iniciar servidor de desarrollo en el puerto 3000
+# Desarrollo local en el puerto 3000
 npm run dev
 
 # Verificar tipos TypeScript
 npm run lint
 
-# Compilar aplicación para producción
+# Compilar para producción (genera dist/)
 npm run build
 
 # Previsualizar build de producción
 npm run preview
 ```
+
+### Flujo rápido para actualizar en Windows + XAMPP
+1. Descargar el último ZIP del proyecto y reemplazar los archivos dentro de `C:\thunder-3d` **sin borrar `.env.production`**.
+2. Confirmar que `.env.production` contenga `VITE_BACKEND_MODE=mysql` y `VITE_MYSQL_API_URL=/api`.
+3. Ejecutar en `C:\thunder-3d>`:
+   ```cmd
+   npm run build
+   xcopy /E /Y C:\thunder-3d\dist\* C:\xampp\htdocs\
+   ```
+   *(No borra `C:\xampp\htdocs\api\config.php`, `C:\xampp\htdocs\uploads\` ni tu base `thunder3d_db`.)*
+4. Recargar el navegador con **`Ctrl + F5`**.

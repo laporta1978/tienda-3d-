@@ -2,21 +2,17 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { 
   Sparkles, 
-  Tag, 
   Flame, 
   Zap,
   Truck,
-  Percent,
   Layers
 } from 'lucide-react';
 
 export const PromoBanner: React.FC = () => {
 
   const marqueeOffers = [
-    { text: '10% OFF EN TU PRIMERA COMPRA • CÓDIGO THUNDER10', icon: Tag, highlight: true },
     { text: 'ENVÍOS SOLAMENTE EN CABA EN 24/48 HS', icon: Truck, highlight: false },
-    { text: 'MOTO CABA BONIFICADA EN COMPRAS DESDE $35.000', icon: Zap, highlight: false },
-    { text: '10% OFF EXTRA ABONANDO POR TRANSFERENCIA BANCARIA', icon: Percent, highlight: true },
+    { text: 'MOTO CABA BONIFICADA EN COMPRAS DESDE $100.000', icon: Zap, highlight: true },
     { text: 'MERCHANDISING & REGALOS CORPORATIVOS AL POR MAYOR', icon: Layers, highlight: false },
     { text: 'FILAMENTOS PREMIUM BIODEGRADABLES PLA / PETG', icon: Sparkles, highlight: false },
   ];
@@ -47,15 +43,15 @@ export const PromoBanner: React.FC = () => {
               
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FF6B2B]/20 text-[#FF8247] border border-[#FF6B2B]/30 text-[11px] font-black uppercase tracking-wider mb-4">
                 <Flame className="w-4 h-4 fill-[#FF6B2B] text-[#FF6B2B]" />
-                Descuento de Bienvenida
+                Taller Thunder 3D
               </div>
 
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black font-['Outfit'] tracking-tight leading-tight mb-4">
-                10% OFF <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B2B] to-[#FF8247]">EN TU PRIMER PEDIDO</span>
+                IMPRESIÓN 3D <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B2B] to-[#FF8247]">A TU MEDIDA</span>
               </h2>
 
               <p className="text-neutral-300 text-xs sm:text-sm font-normal mb-8 max-w-xl leading-relaxed">
-                Aprovechá este descuento especial en cualquiera de nuestros productos de catálogo o piezas personalizadas. Mencioná el cupón al coordinar tu pedido.
+                Elegí tus productos del catálogo o encargá piezas personalizadas en PLA+ y PETG con terminación prolija y atención directa por WhatsApp.
               </p>
 
               <div className="mt-5 flex items-center gap-2 text-xs text-neutral-400 font-medium">
@@ -90,7 +86,7 @@ export const PromoBanner: React.FC = () => {
                 {/* Floating promo badge */}
                 <div className="absolute -top-3 -right-3 bg-[#FF6B2B] text-white text-[11px] font-black px-3.5 py-1.5 rounded-full shadow-lg border border-white/20 flex items-center gap-1.5 animate-bounce uppercase">
                   <Sparkles className="w-3.5 h-3.5" />
-                  -10% Extra
+                  Calidad 3D
                 </div>
 
               </div>

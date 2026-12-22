@@ -187,7 +187,7 @@ export const AdminStockModal: React.FC = () => {
         addToast(
           isMysqlMode()
             ? `MySQL (${res.databaseId}) conectado: ${res.productsCount} productos y ${res.categoriesCount} categorías`
-            : `Firebase tienda1 conectado: ${res.productsCount} productos y ${res.categoriesCount} categorías en Firestore`,
+            : `Base de datos conectada: ${res.productsCount} productos y ${res.categoriesCount} categorías`,
           'success'
         );
       } else {
@@ -379,7 +379,7 @@ export const AdminStockModal: React.FC = () => {
     try {
       const fresh = await fetchOrdersFromFirestore();
       setOrders(fresh);
-      addToast(`${fresh.length} órdenes actualizadas desde ${isMysqlMode() ? 'MySQL' : 'Firebase tienda1'}`, 'success');
+      addToast(`${fresh.length} órdenes actualizadas desde ${isMysqlMode() ? 'MySQL' : 'la base de datos'}`, 'success');
     } catch {
       addToast('No se pudieron cargar las órdenes', 'error');
     } finally {
@@ -398,7 +398,7 @@ export const AdminStockModal: React.FC = () => {
       setOrders(prev => prev.map(o => o.id === order.id ? { ...o, status: newStatus } : o));
       addToast(`Orden #${order.orderNumber} actualizada a "${newStatus.replace('_', ' ')}"`, 'success');
     } else {
-      addToast(`No se pudo actualizar la orden: ${res.error || 'Revisá las reglas de Firestore'}`, 'error');
+      addToast(`No se pudo actualizar la orden: ${res.error || 'Revisá los permisos de la base de datos'}`, 'error');
     }
   };
 
@@ -595,7 +595,7 @@ export const AdminStockModal: React.FC = () => {
       }
 
       setUploadProgress(60);
-      setUploadStatusText('Guardando en Firebase...');
+      setUploadStatusText('Guardando imagen...');
 
       // 2. Upload to Firebase Storage or use optimized image
       const downloadUrl = await uploadProductImageToFirebaseStorage(
@@ -639,9 +639,9 @@ export const AdminStockModal: React.FC = () => {
         const syncResult = await updateProductInFirestore(formData.id, payload);
         if (syncResult.success) {
           updateProduct(formData.id, payload);
-          addToast('Documento en Firestore tienda1 actualizado con la nueva imagen', 'success');
+          addToast('Producto actualizado con la nueva imagen', 'success');
         } else {
-          addToast(`Aviso Firebase: ${syncResult.error || 'No se pudo sincronizar en Firestore'}`, 'warning');
+          addToast(`Aviso: ${syncResult.error || 'No se pudo sincronizar con la base de datos'}`, 'warning');
         }
       }
     } catch (err: any) {
@@ -770,16 +770,16 @@ export const AdminStockModal: React.FC = () => {
     }
 
     setQuickUploadLoadingId(productId);
-    addToast('Procesando foto y sincronizando con Firebase...', 'info');
+    addToast('Procesando y guardando foto...', 'info');
 
     try {
       const downloadUrl = await uploadProductImageToFirebaseStorage(file, productId);
       const syncResult = await updateProductInFirestore(productId, { image: downloadUrl });
       updateProduct(productId, { image: downloadUrl });
       if (syncResult.success) {
-        addToast('¡Foto guardada en Firebase Firestore tienda1 con éxito!', 'success');
+        addToast('¡Foto guardada con éxito!', 'success');
       } else {
-        addToast(`Aviso Firebase: ${syncResult.error || 'Foto guardada en catálogo local'}`, 'warning');
+        addToast(`Aviso: ${syncResult.error || 'Foto guardada en catálogo local'}`, 'warning');
       }
     } catch (err) {
       console.error('Error al subir foto rápida:', err);
@@ -886,9 +886,9 @@ export const AdminStockModal: React.FC = () => {
       setAdminEditProduct(null);
     } catch (err: any) {
       console.error('Error al guardar producto:', err);
-      const msg = err?.message || 'Error al guardar el producto en Firebase';
+      const msg = err?.message || 'Error al guardar el producto';
       setSaveProductError(msg);
-      addToast(`Error al guardar en Firebase: ${msg}`, 'error');
+      addToast(`Error al guardar: ${msg}`, 'error');
     } finally {
       setIsSavingProduct(false);
     }
@@ -1164,26 +1164,28 @@ export const AdminStockModal: React.FC = () => {
                 </button>
               </form>
 
-              {/* Helper Quick Access Chip */}
-              <div className="pt-4 border-t border-[#EAE7DC] space-y-2 text-center">
-                <div className="text-[11px] text-neutral-500 font-medium">
-                  Credenciales por defecto del taller:
+              {/* Helper Quick Access Chip (solo fuera de MySQL) */}
+              {!isMysqlMode() && (
+                <div className="pt-4 border-t border-[#EAE7DC] space-y-2 text-center">
+                  <div className="text-[11px] text-neutral-500 font-medium">
+                    Credenciales por defecto del taller:
+                  </div>
+                  <div className="inline-flex items-center gap-2 bg-[#F4F3ED] px-3 py-1.5 rounded-xl text-xs font-mono text-neutral-700 border border-[#E5E3D8]">
+                    <span>Usuario: <strong>supervisor</strong></span>
+                    <span>•</span>
+                    <span>Clave: <strong>thunder3d</strong></span>
+                  </div>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={handleFillDemoCreds}
+                      className="text-[11px] font-bold text-[#FF6B2B] hover:underline"
+                    >
+                      Completar automáticamente para probar
+                    </button>
+                  </div>
                 </div>
-                <div className="inline-flex items-center gap-2 bg-[#F4F3ED] px-3 py-1.5 rounded-xl text-xs font-mono text-neutral-700 border border-[#E5E3D8]">
-                  <span>Usuario: <strong>supervisor</strong></span>
-                  <span>•</span>
-                  <span>Clave: <strong>thunder3d</strong></span>
-                </div>
-                <div>
-                  <button
-                    type="button"
-                    onClick={handleFillDemoCreds}
-                    className="text-[11px] font-bold text-[#FF6B2B] hover:underline"
-                  >
-                    Completar automáticamente para probar
-                  </button>
-                </div>
-              </div>
+              )}
             </motion.div>
           </div>
         ) : (
@@ -1259,7 +1261,7 @@ export const AdminStockModal: React.FC = () => {
             )}
           </div>
 
-          {/* Quick Database Tools & Firebase Sync */}
+          {/* Quick Database Tools & Sync */}
           <div className="flex items-center gap-2">
             <button
               onClick={async () => {
@@ -1269,14 +1271,14 @@ export const AdminStockModal: React.FC = () => {
               }}
               disabled={isSyncingFirebase}
               className="text-[11px] font-black text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-xl border border-amber-200 transition-all flex items-center gap-1.5 shadow-xs disabled:opacity-50"
-              title="Sincroniza todos los productos actuales con la base de datos Firebase tienda1"
+              title="Sincroniza todos los productos actuales con la base de datos"
             >
               {isSyncingFirebase ? (
                 <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-600" />
               ) : (
                 <CloudUpload className="w-3.5 h-3.5 text-amber-600" />
               )}
-              <span>{isSyncingFirebase ? 'Sincronizando...' : (isMysqlMode() ? 'Subir Catálogo a MySQL' : 'Subir Catálogo a Firebase')}</span>
+              <span>{isSyncingFirebase ? 'Sincronizando...' : (isMysqlMode() ? 'Subir Catálogo a MySQL' : 'Sincronizar Catálogo')}</span>
             </button>
 
             <button
@@ -1306,18 +1308,6 @@ export const AdminStockModal: React.FC = () => {
               <span>{isExportingSql ? 'Exportando SQL...' : 'Exportar SQL (MySQL)'}</span>
             </button>
 
-            <a
-              href="https://console.firebase.google.com/project/supple-tree-b9brs/firestore/databases/tienda1/data/~2Fproducts"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[11px] font-bold text-neutral-600 hover:text-[#FF6B2B] bg-neutral-100 hover:bg-neutral-200 px-3 py-1.5 rounded-xl border border-neutral-300 transition-all flex items-center gap-1.5 shadow-xs"
-              title="Abrir colección 'products' en la base de datos 'tienda1'"
-            >
-              <Database className="w-3.5 h-3.5 text-[#FF6B2B]" />
-              <span>Ver en Firebase (tienda1)</span>
-              <ExternalLink className="w-3 h-3 text-neutral-400" />
-            </a>
-
             <button
               onClick={() => setShowResetConfirm(true)}
               className="text-[11px] font-bold text-neutral-500 hover:text-rose-600 px-3 py-1.5 rounded-lg border border-transparent hover:border-rose-200 hover:bg-rose-50 transition-all flex items-center gap-1.5"
@@ -1337,24 +1327,30 @@ export const AdminStockModal: React.FC = () => {
           {activeTab === 'inventory' && (
             <div className="space-y-6">
               
-              {/* Firebase Live Status Card & Selector Guide */}
+              {/* Database Live Status Card */}
               <div className="p-4 rounded-3xl bg-amber-50/80 border border-amber-200/90 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-amber-500/20">
                     <Database className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-black uppercase tracking-wider text-amber-950 font-['Outfit']">
-                        Base de Datos Firebase: <span className="text-[#FF6B2B]">tienda1</span> (Colección: <span className="font-mono text-neutral-800">products</span>)
+                        {isMysqlMode() ? (
+                          <>Base de Datos MySQL: <span className="text-[#FF6B2B]">thunder3d_db</span> (Tabla: <span className="font-mono text-neutral-800">productos</span>)</>
+                        ) : (
+                          <>Estado de la Base de Datos (Catálogo de productos)</>
+                        )}
                       </span>
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 text-[10px] font-bold border border-emerald-500/30">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        {dbStatus.tested && dbStatus.success ? `${dbStatus.productsCount ?? products.length} productos en Firestore` : 'Conectada a tienda1'}
+                        {dbStatus.tested && dbStatus.success
+                          ? `${dbStatus.productsCount ?? products.length} productos sincronizados`
+                          : 'Conectada'}
                       </span>
                     </div>
                     <p className="text-[11px] text-amber-900/90 mt-1 leading-relaxed">
-                      <strong>¿Por qué parece vacía en Firebase Console?</strong> Al entrar a Firebase Console, Google abre por defecto la base de datos <code className="bg-amber-100 px-1 py-0.5 rounded text-amber-950 font-bold">(default)</code> que está vacía. Para ver tus productos, haz clic en el selector superior de Firebase y cámbialo a <strong>tienda1</strong>, o usa el enlace directo aquí al lado.
+                      Todos los cambios de precios, stock, categorías y fotos se guardan directamente en tu base de datos.
                     </p>
                   </div>
                 </div>
@@ -1369,16 +1365,6 @@ export const AdminStockModal: React.FC = () => {
                     <RefreshCw className={`w-3.5 h-3.5 ${dbStatus.loading ? 'animate-spin text-[#FF6B2B]' : 'text-neutral-500'}`} />
                     <span>{dbStatus.loading ? 'Consultando...' : 'Verificar en Vivo'}</span>
                   </button>
-
-                  <a
-                    href="https://console.firebase.google.com/project/supple-tree-b9brs/firestore/databases/tienda1/data/~2Fproducts"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3 py-2 rounded-xl bg-[#111111] hover:bg-[#FF6B2B] text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-xs"
-                  >
-                    <span>Abrir en Firebase</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
                 </div>
               </div>
 
@@ -1714,7 +1700,7 @@ export const AdminStockModal: React.FC = () => {
                                         onClick={() => handleTriggerQuickUpload(p.id)}
                                         disabled={quickUploadLoadingId === p.id}
                                         className="absolute inset-0 bg-black/60 opacity-0 group-hover/thumb:opacity-100 transition-opacity rounded-xl flex items-center justify-center text-white"
-                                        title="Cambiar foto y subir a Firebase Storage"
+                                        title="Cambiar y subir foto"
                                       >
                                         {quickUploadLoadingId === p.id ? (
                                           <Loader2 className="w-4 h-4 animate-spin text-[#FF6B2B]" />
@@ -1785,7 +1771,7 @@ export const AdminStockModal: React.FC = () => {
                                         updateProduct(p.id, { category: newCatId, categoryLabel: newLabel });
                                         try {
                                           await updateProductInFirestore(p.id, { category: newCatId, categoryLabel: newLabel });
-                                          addToast(`Categoría de "${p.name}" cambiada a "${newLabel}" y guardada en Firebase`, 'success');
+                                          addToast(`Categoría de "${p.name}" cambiada a "${newLabel}"`, 'success');
                                         } catch (err) {
                                           console.warn('Error syncing category change:', err);
                                           addToast(`Categoría cambiada localmente a "${newLabel}"`, 'info');
@@ -2015,11 +2001,11 @@ export const AdminStockModal: React.FC = () => {
                       className="w-full px-4 py-2.5 text-xs font-bold bg-[#F9F9F8] border border-[#E5E3D8] rounded-xl text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-[#FF6B2B]"
                     />
 
-                    {/* Real-time Firebase Document ID preview */}
+                    {/* Real-time Product ID preview */}
                     <div className="mt-2 flex items-center justify-between px-3 py-2 bg-amber-50/70 border border-amber-200/80 rounded-xl text-xs">
                       <div className="flex items-center gap-2 text-amber-900">
                         <Database className="w-3.5 h-3.5 text-[#FF6B2B]" />
-                        <span className="font-bold text-[11px]">Nombre en Firebase (Document ID):</span>
+                        <span className="font-bold text-[11px]">ID en Base de Datos:</span>
                         <code className="bg-white px-2 py-0.5 rounded font-mono font-bold text-neutral-800 border border-amber-200 text-[11px]">
                           {formData.name 
                             ? formData.name.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'producto-3d'
@@ -2027,7 +2013,7 @@ export const AdminStockModal: React.FC = () => {
                         </code>
                       </div>
                       <span className="text-[10px] text-amber-800/80 hidden sm:inline font-semibold">
-                        Así se verá en la lista de Firebase
+                        Identificador automático
                       </span>
                     </div>
                   </div>
@@ -2656,7 +2642,7 @@ export const AdminStockModal: React.FC = () => {
                               </div>
                               <div>
                                 <p className="text-xs font-bold text-neutral-800">
-                                  {uploadStatusText || `Subiendo Foto ${activePhotoSlot + 1} a Firebase Storage...`}
+                                  {uploadStatusText || `Subiendo Foto ${activePhotoSlot + 1}...`}
                                 </p>
                                 {uploadedFileInfo && (
                                   <p className="text-[10px] text-neutral-500 font-mono mt-0.5">
@@ -2686,7 +2672,7 @@ export const AdminStockModal: React.FC = () => {
                                   Subir Foto {activePhotoSlot + 1} ({['Principal', 'Detalle', 'Perspectiva'][activePhotoSlot]})
                                 </p>
                                 <p className="text-[10px] text-neutral-500 font-medium">
-                                  Hacé clic o arrastrá el archivo para guardarlo en Firebase Storage
+                                  Hacé clic o arrastrá el archivo para guardarlo
                                 </p>
                               </div>
                               <div className="pt-1">
@@ -2724,7 +2710,7 @@ export const AdminStockModal: React.FC = () => {
                                 </span>
                                 {currentSlotImage.includes('firebasestorage.googleapis.com') && (
                                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-black uppercase">
-                                    Firebase Storage
+                                    Alojada
                                   </span>
                                 )}
                               </div>
@@ -2868,7 +2854,7 @@ export const AdminStockModal: React.FC = () => {
                                   const res = await updateProductInFirestore(formData.id, payload);
                                   if (res.success) {
                                     updateProduct(formData.id, payload);
-                                    addToast('¡Enlace web guardado en Firebase Firestore!', 'success');
+                                    addToast('¡Enlace web guardado!', 'success');
                                   } else {
                                     addToast(`Aviso: ${res.error || 'Error al guardar'}`, 'warning');
                                   }
@@ -2876,7 +2862,7 @@ export const AdminStockModal: React.FC = () => {
                                 className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                               >
                                 <CheckCircle className="w-3.5 h-3.5" />
-                                <span>Guardar enlace en Firebase</span>
+                                <span>Guardar enlace</span>
                               </button>
                             )}
 
@@ -3044,7 +3030,7 @@ export const AdminStockModal: React.FC = () => {
               {saveProductError && (
                 <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-                  <span className="font-medium">Error al guardar en Firebase tienda1: {saveProductError}</span>
+                  <span className="font-medium">Error al guardar en la base de datos: {saveProductError}</span>
                 </div>
               )}
 
@@ -3071,12 +3057,12 @@ export const AdminStockModal: React.FC = () => {
                     {isSavingProduct ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Guardando en Firebase (tienda1)...</span>
+                        <span>Guardando...</span>
                       </>
                     ) : (
                       <>
                         <CheckCircle2 className="w-4 h-4" />
-                        <span>{activeTab === 'edit' ? 'Guardar Cambios en Firebase' : 'Guardar y Publicar en Firebase'}</span>
+                        <span>{activeTab === 'edit' ? 'Guardar Cambios' : 'Guardar y Publicar'}</span>
                       </>
                     )}
                   </button>
@@ -3101,7 +3087,7 @@ export const AdminStockModal: React.FC = () => {
                     Administrador de Portadas & Categorías ({categories.length})
                   </h3>
                   <p className="text-xs text-neutral-500 max-w-xl font-medium mt-0.5">
-                    Modificá las fotos de portada, creá nuevas categorías personalizadas o editá títulos y descripciones. Se sincroniza con Firebase en tiempo real.
+                    Modificá las fotos de portada, creá nuevas categorías personalizadas o editá títulos y descripciones. Se guarda automáticamente en la base de datos.
                   </p>
                 </div>
 
@@ -3125,14 +3111,14 @@ export const AdminStockModal: React.FC = () => {
                     }}
                     disabled={isSyncingCategories}
                     className="text-xs font-black text-amber-700 bg-amber-50 hover:bg-amber-100 px-3.5 py-2 rounded-xl border border-amber-200 transition-all flex items-center gap-1.5 shadow-xs disabled:opacity-50"
-                    title="Sincroniza las portadas y categorías en la base de datos Firebase tienda1"
+                    title="Sincroniza las portadas y categorías con la base de datos"
                   >
                     {isSyncingCategories ? (
                       <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-600" />
                     ) : (
                       <CloudUpload className="w-3.5 h-3.5 text-amber-600" />
                     )}
-                    <span>{isSyncingCategories ? 'Sincronizando...' : 'Guardar en Firebase'}</span>
+                    <span>{isSyncingCategories ? 'Sincronizando...' : 'Guardar Categorías'}</span>
                   </button>
 
                   <button
@@ -3315,7 +3301,7 @@ export const AdminStockModal: React.FC = () => {
                         {isMysqlMode() ? (
                           <>Órdenes de Compra — MySQL (Tabla: <span className="font-mono text-neutral-800">ordenes</span>)</>
                         ) : (
-                          <>Órdenes de Compra — Firebase <span className="text-[#FF6B2B]">tienda1</span> (Colección: <span className="font-mono text-neutral-800">orders</span>)</>
+                          <>Órdenes de Compra (Base de Datos)</>
                         )}
                       </span>
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 text-[10px] font-bold border border-emerald-500/30">
@@ -3339,18 +3325,6 @@ export const AdminStockModal: React.FC = () => {
                     <RefreshCw className={`w-3.5 h-3.5 ${ordersLoading ? 'animate-spin text-[#FF6B2B]' : 'text-neutral-500'}`} />
                     <span>{ordersLoading ? 'Actualizando...' : 'Actualizar Órdenes'}</span>
                   </button>
-
-                  {!isMysqlMode() && (
-                    <a
-                      href="https://console.firebase.google.com/project/supple-tree-b9brs/firestore/databases/tienda1/data/~2Forders"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-3 py-2 rounded-xl bg-[#111111] hover:bg-[#FF6B2B] text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-xs"
-                    >
-                      <span>Ver en Firebase</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  )}
                 </div>
               </div>
 
@@ -3422,7 +3396,7 @@ export const AdminStockModal: React.FC = () => {
                 {ordersLoading && orders.length === 0 ? (
                   <div className="py-16 text-center space-y-2">
                     <Loader2 className="w-8 h-8 animate-spin text-[#FF6B2B] mx-auto" />
-                    <p className="text-xs font-bold text-neutral-500">Cargando órdenes desde Firebase...</p>
+                    <p className="text-xs font-bold text-neutral-500">Cargando órdenes...</p>
                   </div>
                 ) : filteredOrders.length > 0 ? (
                   <div className="overflow-x-auto">
@@ -3684,7 +3658,7 @@ export const AdminStockModal: React.FC = () => {
               )}
 
               <p className="text-xs text-neutral-600">
-                Esta acción eliminará la categoría del menú de la tienda y de la base de datos de Firebase.
+                Esta acción eliminará la categoría del menú de la tienda y de la base de datos.
               </p>
 
               <div className="flex items-center justify-end gap-2.5 pt-2">

@@ -254,12 +254,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
       </div>
 
-      {/* Footer: Price & WhatsApp Action */}
-      <div className="px-4 pb-4 pt-3 border-t border-[#EAE7DC] flex items-center justify-between">
+      {/* Footer: Price & Actions */}
+      <div className={`px-4 pb-4 pt-3 border-t border-[#EAE7DC] ${
+        isCartDisabled ? 'flex items-center justify-between gap-2' : 'flex flex-col gap-2.5'
+      }`}>
         
         {/* Prices */}
-        <div>
-          <div className="flex items-baseline gap-1.5 mt-0.5">
+        <div className="min-w-0">
+          <div className="flex items-baseline gap-1.5 flex-wrap">
             <span className="text-base sm:text-lg font-black font-['Outfit'] text-[#111111]">
               ${product.price.toLocaleString('es-AR')}
             </span>
@@ -271,7 +273,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className={isCartDisabled ? 'shrink-0' : 'grid grid-cols-2 gap-2 w-full'}>
           {/* Quick Add to Cart (hidden when cart is disabled) */}
           {!isCartDisabled && (
             <button
@@ -283,7 +285,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               }}
               title="Agregar al carrito"
               aria-label="Agregar al carrito"
-              className="px-2.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 flex items-center gap-1 bg-[#FF6B2B]/10 hover:bg-[#FF6B2B] text-[#FF6B2B] hover:text-white shadow-2xs active:scale-95 cursor-pointer"
+              className="w-full px-2.5 py-2 rounded-xl text-[11px] font-black uppercase tracking-wide whitespace-nowrap transition-all duration-200 flex items-center justify-center gap-1 bg-[#FF6B2B]/10 hover:bg-[#FF6B2B] text-[#FF6B2B] hover:text-white shadow-2xs active:scale-95 cursor-pointer"
             >
               <span>Agregar</span>
             </button>
@@ -293,11 +295,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           <button
             id={`order-btn-${product.id}`}
             onClick={handleWhatsAppOrder}
-            className={`px-3 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 flex items-center gap-1.5 shadow-xs bg-[#111111] text-white hover:bg-[#25D366] active:scale-95 group/btn cursor-pointer ${
-              isCartDisabled ? 'px-4 bg-[#25D366] hover:bg-[#20bd5a]' : ''
+            className={`px-2.5 py-2 rounded-xl text-[11px] font-black uppercase tracking-wide whitespace-nowrap transition-all duration-200 flex items-center justify-center gap-1.5 shadow-xs text-white active:scale-95 group/btn cursor-pointer ${
+              isCartDisabled
+                ? 'px-4 bg-[#25D366] hover:bg-[#20bd5a]'
+                : 'w-full bg-[#111111] hover:bg-[#25D366]'
             }`}
           >
-            <WhatsAppIcon className={`w-3.5 h-3.5 fill-current ${isCartDisabled ? 'text-white' : 'text-[#25D366] group-hover/btn:text-white'}`} />
+            <WhatsAppIcon className={`w-3.5 h-3.5 shrink-0 fill-current ${isCartDisabled ? 'text-white' : 'text-[#25D366] group-hover/btn:text-white'}`} />
             <span>Consultar</span>
           </button>
         </div>

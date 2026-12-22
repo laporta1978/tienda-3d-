@@ -121,7 +121,7 @@ export const PaymentMethodsBanner: React.FC<{ variant?: 'light' | 'dark' | 'comp
       subtitle: 'CBU, CVU o Alias bancario',
       Icon: DepositoBancarioIcon,
       accent: '#0D7E66',
-      badge: '10% EXTRA OFF'
+      badge: 'SIN RECARGO'
     },
     {
       id: 'mercadopago',

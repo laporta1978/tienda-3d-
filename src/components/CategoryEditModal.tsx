@@ -572,7 +572,7 @@ export const CategoryEditModal: React.FC<CategoryEditModalProps> = ({
                             Tocá acá para elegir foto de tu celular o PC
                           </p>
                           <p className="text-[10px] text-neutral-500 mt-0.5 max-w-md mx-auto">
-                            Soporta JPG, PNG o WebP. Se comprime automáticamente en WebP ultra liviano para que cargue súper rápido y se guarde de forma permanente en Firebase.
+                            Soporta JPG, PNG o WebP. Se comprime automáticamente en WebP ultra liviano para que cargue súper rápido y se guarde de forma permanente en la base de datos.
                           </p>
                         </div>
                         <span className="inline-block px-3.5 py-1.5 rounded-xl bg-neutral-900 text-white text-[11px] font-bold uppercase tracking-wider hover:bg-[#FF6B2B] transition-colors shadow-xs">
@@ -655,7 +655,7 @@ export const CategoryEditModal: React.FC<CategoryEditModalProps> = ({
                       <span>Fotos alojadas en la web:</span>
                     </p>
                     <p className="text-neutral-500 leading-relaxed">
-                      Pegá un enlace directo (que termine en <code>.jpg</code>, <code>.png</code>, <code>.webp</code> o de servicios como <strong>Postimages, Imgur, Unsplash o Google Drive (enlace público de imagen)</strong>. Se guardará de forma permanente en Firebase Firestore.
+                      Pegá un enlace directo (que termine en <code>.jpg</code>, <code>.png</code>, <code>.webp</code> o de servicios como <strong>Postimages, Imgur, Unsplash o Google Drive (enlace público de imagen)</strong>. Se guardará de forma permanente en la base de datos.
                     </p>
                   </div>
                 </div>
@@ -797,7 +797,7 @@ export const CategoryEditModal: React.FC<CategoryEditModalProps> = ({
                   )}
 
                   <p className="text-xs text-neutral-600 leading-relaxed">
-                    Esta acción eliminará permanentemente la categoría de la tienda y de Firebase.
+                    Esta acción eliminará permanentemente la categoría de la tienda y de la base de datos.
                   </p>
 
                   <div className="flex items-center justify-end gap-2 pt-2">

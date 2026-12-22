@@ -786,8 +786,8 @@ export const FAQ_ITEMS: FAQItem[] = [
   },
   {
     id: '2',
-    question: '¿Cómo son los envíos en CABA y al resto del país?',
-    answer: 'En Capital Federal (CABA) realizamos envíos express por motomensajería propia con entregas en 24 a 48 hs. Para Gran Buenos Aires y el resto de la Argentina, despachamos a través de Correo Argentino y Andreani con número de seguimiento online.',
+    question: '¿Cómo son los envíos en CABA?',
+    answer: 'En Capital Federal (CABA) realizamos envíos express por motomensajería propia con entregas en 24 a 48 hs.',
     category: 'envios'
   },
   {
@@ -799,7 +799,7 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     id: '4',
     question: '¿Cómo funciona la venta mayorista y qué descuentos ofrecen?',
-    answer: 'Ofrecemos escalas de descuento por cantidad: 20% OFF a partir de 10 unidades, 30% OFF a partir de 25 unidades y 40% OFF a partir de 50 unidades (pueden ser surtidos o del mismo modelo). Ideal para revendedores, cervecerías, pastelerías, eventos y empresas.',
+    answer: 'Ofrecemos escalas de descuento por cantidad: 10% OFF a partir de 20 unidades, 15% OFF a partir de 50 unidades y 20% OFF a partir de 100 unidades (pueden ser surtidos o del mismo modelo). Ideal para revendedores, cervecerías, pastelerías, eventos y empresas.',
     category: 'mayoristas'
   },
   {
@@ -811,7 +811,7 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     id: '6',
     question: '¿Qué medios de pago aceptan?',
-    answer: 'Aceptamos Mercado Pago (tarjetas de crédito, débito, dinero en cuenta), transferencias bancarias directas (con 10% de descuento adicional) y efectivo al retirar en nuestro taller de Mataderos, CABA.',
+    answer: 'Aceptamos Mercado Pago (tarjetas de crédito, débito, dinero en cuenta), transferencias bancarias directas y efectivo al retirar en nuestro taller de Mataderos, CABA.',
     category: 'general'
   }
 ];

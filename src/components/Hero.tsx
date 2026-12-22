@@ -11,11 +11,10 @@ import {
   Eye
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import { PRODUCTS } from '../data/products';
 
 export const Hero: React.FC = () => {
   const { setQuickViewProduct, products } = useCart();
-  const heroFeaturedProduct = products.find(p => p.id === 'chopp-vikingo-nordico-3d' || p.category === 'jarras') || products[0] || PRODUCTS[0];
+  const heroFeaturedProduct = products.find(p => p.isFeatured) || null;
 
   const scrollToProducts = () => {
     const el = document.getElementById('productos');
@@ -121,65 +120,108 @@ export const Hero: React.FC = () => {
                   </span>
                 </div>
                 <span className="text-[11px] font-black text-[#FF6B2B] bg-[#FF6B2B]/10 px-3 py-1 rounded-full border border-[#FF6B2B]/20 uppercase">
-                  Mejor Vendido
+                  {heroFeaturedProduct ? 'Destacado' : 'Taller Thunder 3D'}
                 </span>
               </div>
 
-              {/* Product Visual */}
-              <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-neutral-100 group">
-                <img
-                  src={heroFeaturedProduct.image}
-                  alt={heroFeaturedProduct.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/80 via-transparent to-transparent" />
-                
-                {/* Floating in-image meta */}
-                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white">
-                  <div className="max-w-[75%]">
-                    <span className="text-[10px] text-[#FF8247] font-black uppercase tracking-widest block truncate">
-                      {heroFeaturedProduct.categoryLabel}
-                    </span>
-                    <span className="text-xs sm:text-sm font-bold truncate block">
-                      {heroFeaturedProduct.name}
-                    </span>
+              {heroFeaturedProduct ? (
+                <>
+                  {/* Product Visual */}
+                  <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-neutral-100 group">
+                    <img
+                      src={heroFeaturedProduct.image}
+                      alt={heroFeaturedProduct.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/80 via-transparent to-transparent" />
+                    
+                    {/* Floating in-image meta */}
+                    <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white">
+                      <div className="max-w-[75%]">
+                        <span className="text-[10px] text-[#FF8247] font-black uppercase tracking-widest block truncate">
+                          {heroFeaturedProduct.categoryLabel}
+                        </span>
+                        <span className="text-xs sm:text-sm font-bold truncate block">
+                          {heroFeaturedProduct.name}
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => setQuickViewProduct(heroFeaturedProduct)}
+                        className="p-2 rounded-xl bg-white/20 backdrop-blur-md hover:bg-[#FF6B2B] transition-colors text-white shrink-0"
+                        title="Vista rápida"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
-                  <button
-                    onClick={() => setQuickViewProduct(heroFeaturedProduct)}
-                    className="p-2 rounded-xl bg-white/20 backdrop-blur-md hover:bg-[#FF6B2B] transition-colors text-white shrink-0"
-                    title="Vista rápida"
-                  >
-                    <Eye className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
 
-              {/* Card Action / Price Row */}
-              <div className="mt-4 pt-3 border-t border-[#EAE7DC] flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] text-neutral-500 uppercase font-black tracking-wider block">
-                    {heroFeaturedProduct.isOffer ? 'Precio oferta' : 'Precio'}
-                  </span>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-2xl font-black font-['Outfit'] text-[#111111]">
-                      ${heroFeaturedProduct.price.toLocaleString('es-AR')}
-                    </span>
-                    {heroFeaturedProduct.originalPrice && (
-                      <span className="text-xs text-neutral-400 line-through font-semibold">
-                        ${heroFeaturedProduct.originalPrice.toLocaleString('es-AR')}
+                  {/* Card Action / Price Row */}
+                  <div className="mt-4 pt-3 border-t border-[#EAE7DC] flex items-center justify-between">
+                    <div>
+                      <span className="text-[10px] text-neutral-500 uppercase font-black tracking-wider block">
+                        {heroFeaturedProduct.isOffer ? 'Precio oferta' : 'Precio'}
                       </span>
-                    )}
-                  </div>
-                </div>
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-2xl font-black font-['Outfit'] text-[#111111]">
+                          ${heroFeaturedProduct.price.toLocaleString('es-AR')}
+                        </span>
+                        {heroFeaturedProduct.originalPrice && (
+                          <span className="text-xs text-neutral-400 line-through font-semibold">
+                            ${heroFeaturedProduct.originalPrice.toLocaleString('es-AR')}
+                          </span>
+                        )}
+                      </div>
+                    </div>
 
-                <button
-                  onClick={() => setQuickViewProduct(heroFeaturedProduct)}
-                  className="px-5 py-3 rounded-2xl bg-[#111111] text-white text-xs font-black uppercase tracking-wider hover:bg-[#FF6B2B] transition-all shadow-md active:scale-95 flex items-center gap-1.5"
-                >
-                  <Eye className="w-3.5 h-3.5" />
-                  Ver pieza
-                </button>
-              </div>
+                    <button
+                      onClick={() => setQuickViewProduct(heroFeaturedProduct)}
+                      className="px-5 py-3 rounded-2xl bg-[#111111] text-white text-xs font-black uppercase tracking-wider hover:bg-[#FF6B2B] transition-all shadow-md active:scale-95 flex items-center gap-1.5"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      Ver pieza
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {/* Workshop Visual when no product is starred */}
+                  <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-neutral-100 group">
+                    <img
+                      src="/assets/aistudio/thunder_3d_impresora_portada_53292547.jpg"
+                      alt="Taller Thunder 3D"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/80 via-transparent to-transparent" />
+                    <div className="absolute bottom-3 left-3 right-3 text-white">
+                      <span className="text-[10px] text-[#FF8247] font-black uppercase tracking-widest block truncate">
+                        Producción a pedido
+                      </span>
+                      <span className="text-xs sm:text-sm font-bold truncate block">
+                        Impresiones 3D personalizadas en CABA
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-[#EAE7DC] flex items-center justify-between gap-3">
+                    <div>
+                      <span className="text-[10px] text-neutral-500 uppercase font-black tracking-wider block">
+                        Catálogo disponible
+                      </span>
+                      <span className="text-base font-black font-['Outfit'] text-[#111111]">
+                        {products.length > 0 ? `${products.length} diseños listos` : 'Consultanos tu idea'}
+                      </span>
+                    </div>
+
+                    <button
+                      onClick={scrollToProducts}
+                      className="px-5 py-3 rounded-2xl bg-[#111111] text-white text-xs font-black uppercase tracking-wider hover:bg-[#FF6B2B] transition-all shadow-md active:scale-95 flex items-center gap-1.5"
+                    >
+                      <ArrowRight className="w-3.5 h-3.5" />
+                      Ver catálogo
+                    </button>
+                  </div>
+                </>
+              )}
 
             </div>
 

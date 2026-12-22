@@ -89,9 +89,9 @@ export const Footer: React.FC = () => {
 
                 {/* Instagram */}
                 <a
-                  href="https://instagram.com/thunder3d"
+                  href="https://www.instagram.com/thunders.3ds/"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   aria-label="Instagram Thunder 3D"
                   className="w-9 h-9 rounded-xl bg-[#E1306C]/15 hover:bg-gradient-to-tr hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] text-[#E1306C] hover:text-white border border-[#E1306C]/30 flex items-center justify-center transition-all group hover:scale-105"
                   title="Instagram"
@@ -103,9 +103,9 @@ export const Footer: React.FC = () => {
 
                 {/* Facebook */}
                 <a
-                  href="https://facebook.com/thunder3d"
+                  href="https://www.facebook.com/thunders.3ds/"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   aria-label="Facebook oficial de Thunder 3D"
                   className="w-9 h-9 rounded-xl bg-[#1877F2]/15 hover:bg-[#1877F2] text-[#1877F2] hover:text-white border border-[#1877F2]/30 flex items-center justify-center transition-all group hover:scale-105"
                   title="Facebook"
@@ -117,10 +117,12 @@ export const Footer: React.FC = () => {
 
                 {/* Email */}
                 <a
-                  href="mailto:TONGATHUNDER@GMAIL.COM"
-                  aria-label="Email de Thunder 3D"
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=tongathunder@gmail.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Enviar correo por Gmail a Thunder 3D"
                   className="w-9 h-9 rounded-xl bg-white/5 hover:bg-[#FF6B2B] text-neutral-300 hover:text-white border border-white/10 flex items-center justify-center transition-all group hover:scale-105"
-                  title="Email"
+                  title="Enviar Gmail a tongathunder@gmail.com"
                 >
                   <Mail className="w-4 h-4 group-hover:scale-110 transition-transform" />
                 </a>
