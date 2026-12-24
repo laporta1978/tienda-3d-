@@ -78,7 +78,7 @@ export const Hero: React.FC = () => {
             <div className="grid grid-cols-3 gap-3 pt-6 border-t border-[#EAE7DC]">
               <div className="bg-[#FDFCF0] p-3 rounded-2xl border border-[#EAE7DC]/80">
                 <div className="text-lg sm:text-2xl font-black font-['Outfit'] text-[#111111]">
-                  0.1<span className="text-[#FF6B2B] text-xs sm:text-sm">mm</span>
+                  0.2<span className="text-[#FF6B2B] text-xs sm:text-sm">mm</span>
                 </div>
                 <div className="text-[11px] text-neutral-500 font-bold uppercase tracking-wider">Resolución</div>
               </div>

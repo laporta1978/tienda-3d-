@@ -14,7 +14,7 @@ import { useCart } from '../context/CartContext';
 import { saveCustomQuoteToFirestore } from '../services/db';
 
 export const CustomOrderModal: React.FC = () => {
-  const { isCustomModalOpen, setIsCustomModalOpen, addToast } = useCart();
+  const { isCustomModalOpen, setIsCustomModalOpen, addToast, whatsappNumber } = useCart();
 
   const [projectName, setProjectName] = useState('');
   const [material, setMaterial] = useState('PLA+');
@@ -67,7 +67,8 @@ export const CustomOrderModal: React.FC = () => {
       `\n¿Podrían indicarme costo y demora estimada? ¡Gracias!`
     );
 
-    window.open(`https://wa.me/5491100000000?text=${message}`, '_blank');
+    const phone = whatsappNumber || '5491126718294';
+    window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
     addToast('¡Solicitud guardada en sistema!', 'success');
     setIsCustomModalOpen(false);
   };

@@ -43,7 +43,8 @@ export const Checkout: React.FC = () => {
     lastOrder, 
     resetOrder, 
     setCurrentView,
-    addToast
+    addToast,
+    whatsappNumber
   } = useCart();
 
   const [formData, setFormData] = useState<CustomerInfo>({
@@ -138,7 +139,8 @@ export const Checkout: React.FC = () => {
       `Por favor confírmenme el inicio de la producción 3D. ¡Muchas gracias!`
     );
 
-    window.open(`https://wa.me/5491100000000?text=${msg}`, '_blank');
+    const phone = whatsappNumber || '5491126718294';
+    window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
   };
 
   // SUCCESS VIEW

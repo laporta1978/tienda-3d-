@@ -16,7 +16,7 @@ import { saveContactMessageToFirestore } from '../services/db';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 export const ContactSection: React.FC = () => {
-  const { addToast } = useCart();
+  const { addToast, whatsappNumber } = useCart();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -43,7 +43,8 @@ export const ContactSection: React.FC = () => {
   };
 
   const handleOpenWhatsApp = () => {
-    window.open('https://wa.me/5491100000000?text=Hola%20Thunder%203D!%20Tengo%20una%20consulta%20sobre%20impresiones%203D', '_blank');
+    const phone = whatsappNumber || '5491126718294';
+    window.open(`https://wa.me/${phone}?text=Hola%20Thunder%203D!%20Tengo%20una%20consulta%20sobre%20impresiones%203D`, '_blank');
   };
 
   return (
@@ -99,7 +100,7 @@ export const ContactSection: React.FC = () => {
               <div>
                 <div className="text-[10px] font-black text-neutral-400 uppercase tracking-wider">Correo Electrónico</div>
                 <div className="text-base font-black text-white font-['Outfit'] mt-0.5">
-                  TONGATHUNDER@GMAIL.COM
+                  THUNDERIMPRESIONES@GMAIL.COM
                 </div>
                 <div className="text-xs text-neutral-400 mt-1 font-normal">
                   Para envío de archivos STEP, OBJ, STL 

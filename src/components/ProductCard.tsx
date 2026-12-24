@@ -59,7 +59,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   const handleWhatsAppOrder = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const phone = whatsappNumber || '5491123456789';
+    const phone = whatsappNumber || '5491126718294';
     const msg = encodeURIComponent(
       `¡Hola Thunder 3D! 👋 Quiero encargar el siguiente producto impreso en 3D:\n\n` +
       `📦 *${product.name}*\n` +

@@ -117,7 +117,8 @@ const DELETED_CATEGORIES_KEY = 'thunder3d_deleted_categories_v1';
 const DELETED_PRODUCTS_KEY = 'thunder3d_deleted_products_v1';
 const STOCK_DISABLED_KEY = 'thunder3d_stock_disabled_mode_v2';
 const CART_DISABLED_KEY = 'thunder3d_cart_disabled_mode_v2';
-const WHATSAPP_PHONE_KEY = 'thunder3d_whatsapp_phone_v2';
+const WHATSAPP_PHONE_KEY = 'thunder3d_whatsapp_phone_v3';
+const DEFAULT_WHATSAPP_NUMBER = '5491126718294';
 
 const getDeletedProductIds = (): Set<string> => {
   try {
@@ -222,21 +223,25 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [whatsappNumber, setWhatsappNumberState] = useState<string>(() => {
     try {
       const saved = localStorage.getItem(WHATSAPP_PHONE_KEY);
-      return saved || '5491123456789';
+      const clean = saved ? saved.replace(/[^0-9]/g, '') : '';
+      return clean && clean !== '5491123456789' && clean !== '5491100000000'
+        ? clean
+        : DEFAULT_WHATSAPP_NUMBER;
     } catch {
-      return '5491123456789';
+      return DEFAULT_WHATSAPP_NUMBER;
     }
   });
 
   const setWhatsappNumber = (phone: string) => {
     const clean = phone.replace(/[^0-9]/g, '');
-    setWhatsappNumberState(clean || '5491123456789');
+    const finalNumber = clean || DEFAULT_WHATSAPP_NUMBER;
+    setWhatsappNumberState(finalNumber);
     try {
-      localStorage.setItem(WHATSAPP_PHONE_KEY, clean || '5491123456789');
+      localStorage.setItem(WHATSAPP_PHONE_KEY, finalNumber);
     } catch (e) {
       console.error(e);
     }
-    addToast('Número de WhatsApp de pedidos actualizado', 'success');
+    addToast(`WhatsApp de pedidos guardado: +${finalNumber}`, 'success');
   };
 
   // Categories state loaded from localStorage or initialized from INITIAL_CATEGORIES

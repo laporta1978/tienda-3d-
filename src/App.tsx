@@ -89,7 +89,7 @@ const MainLayout: React.FC = () => {
   }, [setIsAdminOpen, setAdminEditProduct]);
 
   const handleOpenWhatsAppSupport = () => {
-    const phone = whatsappNumber || '5491123456789';
+    const phone = whatsappNumber || '5491126718294';
     window.open(`https://wa.me/${phone}?text=Hola%20Thunder%203D!%20Tengo%20una%20consulta`, '_blank');
   };
 

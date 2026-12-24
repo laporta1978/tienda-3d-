@@ -117,12 +117,12 @@ export const Footer: React.FC = () => {
 
                 {/* Email */}
                 <a
-                  href="https://mail.google.com/mail/?view=cm&fs=1&to=tongathunder@gmail.com"
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=thunderimpresiones@gmail.com"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Enviar correo por Gmail a Thunder 3D"
                   className="w-9 h-9 rounded-xl bg-white/5 hover:bg-[#FF6B2B] text-neutral-300 hover:text-white border border-white/10 flex items-center justify-center transition-all group hover:scale-105"
-                  title="Enviar Gmail a tongathunder@gmail.com"
+                  title="Enviar Gmail a thunderimpresiones@gmail.com"
                 >
                   <Mail className="w-4 h-4 group-hover:scale-110 transition-transform" />
                 </a>
@@ -222,7 +222,7 @@ export const Footer: React.FC = () => {
               </li>
               <li className="flex items-start gap-2">
                 <Mail className="w-4 h-4 text-[#FF6B2B] shrink-0 mt-0.5" />
-                <span>Email: tongathunder@gmail.com</span>
+                <span>Email: thunderimpresiones@gmail.com</span>
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-[#FF6B2B] shrink-0 mt-0.5" />

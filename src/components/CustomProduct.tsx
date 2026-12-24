@@ -28,7 +28,9 @@ export const CustomProduct: React.FC = () => {
   const { addToast, whatsappNumber } = useCart();
 
   const activeWhatsApp =
-    whatsappNumber && whatsappNumber !== '5491123456789' ? whatsappNumber : '5491126718294';
+    whatsappNumber && whatsappNumber !== '5491123456789' && whatsappNumber !== '5491100000000'
+      ? whatsappNumber
+      : '5491126718294';
 
   const [projectType, setProjectType] = useState('Prototipo / Pieza a medida');
   const [material, setMaterial] = useState('PLA+');

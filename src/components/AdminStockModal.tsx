@@ -160,6 +160,20 @@ export const AdminStockModal: React.FC = () => {
   const [categoryToEditInAdmin, setCategoryToEditInAdmin] = useState<Category | null>(null);
   const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(null);
   const [isAddingNewCategory, setIsAddingNewCategory] = useState(false);
+  const [whatsappDraft, setWhatsappDraft] = useState<string>(whatsappNumber);
+
+  useEffect(() => {
+    setWhatsappDraft(whatsappNumber);
+  }, [whatsappNumber]);
+
+  const handleSaveWhatsapp = () => {
+    const clean = whatsappDraft.replace(/[^0-9]/g, '');
+    if (clean.length < 8) {
+      addToast('Ingresá un número válido con código de país (ej: 5491126718294)', 'warning');
+      return;
+    }
+    setWhatsappNumber(clean);
+  };
 
   // Live Firestore database diagnostic status
   const [dbStatus, setDbStatus] = useState<{
@@ -1499,17 +1513,31 @@ export const AdminStockModal: React.FC = () => {
                     <PhoneCall className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span className="font-bold text-neutral-800">Número de WhatsApp para recibir pedidos:</span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 font-bold text-xs">+</span>
                       <input
                         type="text"
-                        value={whatsappNumber}
-                        onChange={(e) => setWhatsappNumber(e.target.value)}
-                        placeholder="5491123456789"
+                        inputMode="numeric"
+                        value={whatsappDraft}
+                        onChange={(e) => setWhatsappDraft(e.target.value.replace(/[^0-9]/g, ''))}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleSaveWhatsapp();
+                          }
+                        }}
+                        placeholder="5491126718294"
                         className="pl-6 pr-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-xs font-mono font-bold text-neutral-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 w-48 shadow-xs"
                       />
                     </div>
+                    <button
+                      type="button"
+                      onClick={handleSaveWhatsapp}
+                      className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition-colors cursor-pointer shadow-xs"
+                    >
+                      Guardar
+                    </button>
                     <span className="text-[10px] text-neutral-500 font-medium">(Ej: 54911... país + área + celular)</span>
                   </div>
                 </div>

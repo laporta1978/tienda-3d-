@@ -27,7 +27,7 @@ const getInitials = (name: string): string => {
 };
 
 export const Testimonials: React.FC = () => {
-  const { addToast } = useCart();
+  const { addToast, whatsappNumber } = useCart();
   const [filter, setFilter] = useState<'all' | 'setup' | 'deco' | 'custom' | 'art'>('all');
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [newRating, setNewRating] = useState(5);
@@ -121,7 +121,7 @@ export const Testimonials: React.FC = () => {
               Lo que dicen nuestros clientes
             </h2>
             <p className="text-xs sm:text-sm text-neutral-600 mt-1 max-w-xl font-medium">
-              Más de 480 impresiones 3D entregadas en CABA con máxima satisfacción en calidad, resistencia y terminación.
+              Impresiones 3D entregadas en CABA con máxima satisfacción en calidad, resistencia y terminación.
             </p>
           </div>
 
@@ -224,7 +224,7 @@ export const Testimonials: React.FC = () => {
                     ))}
                   </div>
                   <span className="text-xs text-neutral-500 font-bold block">
-                    Basado en {TESTIMONIALS_METRICS.totalReviews}+ pedidos
+                    Basado en reseñas de clientes
                   </span>
                 </div>
               </div>
@@ -440,7 +440,7 @@ export const Testimonials: React.FC = () => {
             <div className="pt-5 mt-4 border-t border-white/10 flex items-center justify-between">
               <span className="text-xs text-neutral-400 font-bold">Atención personalizada</span>
               <a
-                href="https://wa.me/5491100000000?text=Hola%20Thunder%203D!%20Quería%20hacerles%20una%20consulta"
+                href={`https://wa.me/${whatsappNumber || '5491126718294'}?text=Hola%20Thunder%203D!%20Quería%20hacerles%20una%20consulta`}
                 target="_blank"
                 rel="noreferrer"
                 className="text-xs font-black text-[#FF6B2B] hover:underline flex items-center gap-1 uppercase tracking-wider"

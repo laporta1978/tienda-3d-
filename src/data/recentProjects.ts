@@ -184,8 +184,8 @@ export const RECENT_PROJECTS: RecentProject[] = [
 ];
 
 export const GALLERY_STATS = [
-  { label: 'Proyectos Entregados', value: '200+' },
-  { label: 'Tolerancia Dimensional', value: '±0.1 mm' },
-  { label: 'Horas de Impresión', value: '600 h+' },
+  { label: 'Proyectos Entregados', value: '100+' },
+  { label: 'Tolerancia Dimensional', value: '±0.2 mm' },
+  { label: 'Horas de Impresión', value: '250 h+' },
   { label: 'Materiales Especiales', value: '8 Variedades' }
 ];

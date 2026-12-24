@@ -726,7 +726,7 @@ export const HOW_IT_WORKS_STEPS = [
   {
     step: '02',
     title: 'Coordinamos los detalles',
-    description: 'Elegís colores, medidas y acordamos el pago con Mercado Pago, transferencia bancaria o efectivo.',
+    description: 'Elegís colores, medidas y confirmamos todos los detalles de tu pedido directamente por WhatsApp.',
     iconName: 'MessageCircle'
   },
   {

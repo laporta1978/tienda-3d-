@@ -147,7 +147,7 @@ export const CartDrawer: React.FC = () => {
     const isRetiro = selectedShipping === 'retiro_taller';
     const shippingLabel = isRetiro ? 'Retiro (Coordinamos por WhatsApp)' : 'Domicilio (A coordinar)';
 
-    const phone = whatsappNumber || '5491123456789';
+    const phone = whatsappNumber || '5491126718294';
     let msg = `¡Hola Thunder 3D! 👋 Quiero confirmar el siguiente pedido de mi carrito:\n\n`;
     msg += `🔖 *ID de Orden:* #${orderNumber}\n\n`;
     

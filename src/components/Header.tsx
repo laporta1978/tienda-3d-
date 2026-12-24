@@ -355,7 +355,7 @@ export const Header: React.FC = () => {
                         </div>
                         <div>
                           <div className="text-xs font-bold text-neutral-800 group-hover:text-[#FF6B2B]">¿Cómo comprar?</div>
-                          <div className="text-[10px] text-neutral-400 font-normal">Guía paso a paso y medios de pago</div>
+                          <div className="text-[10px] text-neutral-400 font-normal">Guía paso a paso</div>
                         </div>
                       </button>
 
@@ -559,21 +559,6 @@ export const Header: React.FC = () => {
 
                 {mobileProductsOpen && (
                   <div className="px-3 pb-3 pt-1 space-y-1.5 border-t border-neutral-100">
-                    {/* Explorar nuestras colecciones en Mobile */}
-                    <button
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        handleNavClick('categorias');
-                      }}
-                      className="w-full flex items-center justify-between p-2.5 rounded-xl bg-amber-50/70 hover:bg-amber-100 text-left text-xs font-bold text-neutral-900 border border-amber-200/60"
-                    >
-                      <span className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-amber-500" />
-                        <span>Explorar nuestras colecciones</span>
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-neutral-400" />
-                    </button>
-
                     {/* Colección Favoritos dentro de Productos Mobile */}
                     <button
                       onClick={() => {
@@ -627,6 +612,22 @@ export const Header: React.FC = () => {
                   </div>
                 )}
               </div>
+
+              {/* Explorar nuestras colecciones debajo de Productos en Mobile */}
+              <button
+                id="mobile-drawer-collections-button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleNavClick('categorias');
+                }}
+                className="w-full flex items-center justify-between p-3 rounded-2xl bg-amber-50/80 hover:bg-amber-100/90 text-left text-xs font-black text-neutral-900 border border-amber-200/80 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-amber-500" />
+                  <span>Explorar nuestras colecciones</span>
+                </span>
+                <ArrowRight className="w-4 h-4 text-neutral-500" />
+              </button>
 
               {/* SECCIÓN SERVICIO EN MOBILE */}
               <div className="pt-2 pb-1 mt-1 border-t border-neutral-200/60">

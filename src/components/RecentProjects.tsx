@@ -24,7 +24,7 @@ import { RECENT_PROJECTS, GALLERY_STATS, RecentProject } from '../data/recentPro
 import { useCart } from '../context/CartContext';
 
 export const RecentProjects: React.FC = () => {
-  const { setIsCustomModalOpen } = useCart();
+  const { setIsCustomModalOpen, whatsappNumber } = useCart();
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [selectedProject, setSelectedProject] = useState<RecentProject | null>(null);
 
@@ -49,7 +49,8 @@ export const RecentProjects: React.FC = () => {
       `Material: ${project.detailedSpecs.material}\n\n` +
       `Tengo un requerimiento similar para cotizar. ¿Cómo podemos coordinar?`
     );
-    window.open(`https://wa.me/5491100000000?text=${msg}`, '_blank');
+    const phone = whatsappNumber || '5491126718294';
+    window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
   };
 
   return (
@@ -264,7 +265,7 @@ export const RecentProjects: React.FC = () => {
               </button>
 
               <a
-                href="https://wa.me/5491100000000?text=Hola%20Thunder%203D!%20Tengo%20un%20proyecto%20para%20imprimir"
+                href={`https://wa.me/${whatsappNumber || '5491126718294'}?text=Hola%20Thunder%203D!%20Tengo%20un%20proyecto%20para%20imprimir`}
                 target="_blank"
                 rel="noreferrer"
                 className="w-full py-2.5 px-5 rounded-xl bg-white/10 hover:bg-white/15 text-neutral-200 text-xs font-bold transition-colors flex items-center justify-center gap-2"
