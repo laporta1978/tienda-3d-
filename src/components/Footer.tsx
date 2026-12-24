@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { 
   Mail, 
   MapPin, 
@@ -12,9 +12,11 @@ import {
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { WhatsAppIcon } from './WhatsAppIcon';
+import { LegalModals, LegalModalType } from './LegalModals';
 
 export const Footer: React.FC = () => {
   const { setSelectedCategory, setCurrentView, setIsAdminOpen, setAdminEditProduct, setIsUserModalOpen } = useCart();
+  const [activeLegalModal, setActiveLegalModal] = useState<LegalModalType>(null);
   const tapCountRef = useRef(0);
   const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -230,36 +232,56 @@ export const Footer: React.FC = () => {
               </li>
             </ul>
 
-            <div className="pt-2">
+            <div className="pt-2 space-y-2">
               <span className="inline-block text-[10px] font-black uppercase text-[#FF8247] bg-[#FF6B2B]/10 border border-[#FF6B2B]/20 px-2.5 py-1 rounded-full">
                 ⚡ Granja 3D Activa 24/7
               </span>
+              <p className="text-[11px] text-neutral-400 leading-snug">
+                Hecho con filamentos ecológicos PRINTALOP - GRILON ♻️
+              </p>
             </div>
           </div>
 
         </div>
 
-        {/* Bottom Bar: Copyright & Back to Top */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
+        {/* Bottom Bar: Copyright, Legal Links & Back to Top */}
+        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
           <div
             onClick={handleSecretAdminTap}
-            className="select-none"
+            className="select-none text-center md:text-left"
           >
             © {new Date().getFullYear()} <strong>Thunder 3D Impresiones</strong>. Taller de impresión 3D en Republica de Mataderos, CABA.
             todos los derechos del autor
           </div>
 
-          <div className="flex items-center gap-4">
-
-            <span className="text-[11px] text-neutral-400 hidden md:inline-block">
-              Hecho con filamentos ecológicos PRINTALOP - GRILON ♻️
-            </span>
+          <div className="flex flex-wrap items-center justify-center md:justify-end gap-x-5 gap-y-2 text-xs text-neutral-400">
+            <button
+              type="button"
+              onClick={() => setActiveLegalModal('arrepentimiento')}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              <strong className="font-bold text-neutral-200">Botón</strong> de <strong className="font-bold text-neutral-200">arrepentimiento</strong>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveLegalModal('terminos')}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              Términos
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveLegalModal('privacidad')}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              Privacidad
+            </button>
 
             {/* Scroll to top */}
             <button
               onClick={scrollToTop}
               aria-label="Volver arriba"
-              className="w-9 h-9 rounded-xl bg-white/5 hover:bg-[#FF6B2B] hover:text-white border border-white/10 flex items-center justify-center transition-all text-neutral-300 hover:scale-105"
+              className="w-9 h-9 rounded-xl bg-white/5 hover:bg-[#FF6B2B] hover:text-white border border-white/10 flex items-center justify-center transition-all text-neutral-300 hover:scale-105 shrink-0"
             >
               <ArrowUp className="w-4 h-4" />
             </button>
@@ -267,6 +289,12 @@ export const Footer: React.FC = () => {
         </div>
 
       </div>
+
+      <LegalModals
+        activeModal={activeLegalModal}
+        onClose={() => setActiveLegalModal(null)}
+        onSwitchModal={(modal) => setActiveLegalModal(modal)}
+      />
     </footer>
   );
 };
