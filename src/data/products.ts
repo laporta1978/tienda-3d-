@@ -807,12 +807,6 @@ export const FAQ_ITEMS: FAQItem[] = [
     question: '¿Los vasos de botellas cortadas son seguros para tomar?',
     answer: 'Absolutamente. Cada botella reciclada pasa por un proceso de corte por diamante y un tratamiento de pulido térmico y lijado en 4 granos sucesivos. El borde queda 100% redondeado, suave al tacto y totalmente seguro para labios y boca.',
     category: 'general'
-  },
-  {
-    id: '6',
-    question: '¿Qué medios de pago aceptan?',
-    answer: 'Aceptamos Mercado Pago (tarjetas de crédito, débito, dinero en cuenta), transferencias bancarias directas y efectivo al retirar en nuestro taller de Mataderos, CABA.',
-    category: 'general'
   }
 ];
 

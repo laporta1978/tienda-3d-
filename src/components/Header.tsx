@@ -379,14 +379,14 @@ export const Header: React.FC = () => {
                           setMoreInfoDropdownOpen(false);
                           setIsUserModalOpen(true);
                         }}
-                        className="flex items-center gap-3 px-3 py-2 text-xs font-bold text-neutral-700 hover:text-[#FF6B2B] hover:bg-[#FDFCF0] rounded-xl transition-all text-left group"
+                        className="flex items-center gap-3 px-3 py-2 text-xs font-bold text-red-600 bg-red-50/70 hover:bg-red-100/80 rounded-xl transition-all text-left group border border-red-200/70"
                       >
-                        <div className="w-7 h-7 rounded-lg bg-orange-50 text-[#FF6B2B] group-hover:bg-[#FF6B2B] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                        <div className="w-7 h-7 rounded-lg bg-red-100 text-red-600 group-hover:bg-red-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
                           <PackageSearch className="w-3.5 h-3.5" />
                         </div>
                         <div>
-                          <div className="text-xs font-bold text-neutral-800 group-hover:text-[#FF6B2B]">Seguimiento de pedido</div>
-                          <div className="text-[10px] text-neutral-400 font-normal">Consultá tu orden por ID (#TH-...)</div>
+                          <div className="text-xs font-extrabold text-red-600 group-hover:text-red-700">Seguimiento de pedido</div>
+                          <div className="text-[10px] text-red-500/80 font-normal">Consultá tu orden por ID (#TH-...)</div>
                         </div>
                       </button>
 
@@ -717,13 +717,13 @@ export const Header: React.FC = () => {
                       setMobileMenuOpen(false);
                       setIsUserModalOpen(true);
                     }}
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-orange-50 text-left font-semibold text-neutral-800 text-xs"
+                    className="w-full flex items-center justify-between p-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-left font-extrabold text-red-600 text-xs border border-red-200/70 transition-colors"
                   >
                     <span className="flex items-center gap-2">
-                      <PackageSearch className="w-4 h-4 text-[#FF6B2B]" />
+                      <PackageSearch className="w-4 h-4 text-red-600" />
                       Seguimiento de pedido
                     </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-neutral-400" />
+                    <ArrowRight className="w-3.5 h-3.5 text-red-500" />
                   </button>
 
                   <button

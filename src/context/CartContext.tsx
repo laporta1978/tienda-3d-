@@ -116,7 +116,7 @@ const CATEGORIES_STORAGE_KEY = 'thunder3d_categories_catalog_v2';
 const DELETED_CATEGORIES_KEY = 'thunder3d_deleted_categories_v1';
 const DELETED_PRODUCTS_KEY = 'thunder3d_deleted_products_v1';
 const STOCK_DISABLED_KEY = 'thunder3d_stock_disabled_mode_v2';
-const CART_DISABLED_KEY = 'thunder3d_cart_disabled_mode_v1';
+const CART_DISABLED_KEY = 'thunder3d_cart_disabled_mode_v2';
 const WHATSAPP_PHONE_KEY = 'thunder3d_whatsapp_phone_v2';
 
 const getDeletedProductIds = (): Set<string> => {
@@ -190,13 +190,13 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     );
   };
 
-  // Cart disabled mode (true = Cart is disabled, direct WhatsApp consultation/orders)
+  // Cart disabled mode (false = Cart is enabled by default on all devices)
   const [isCartDisabled, setIsCartDisabledState] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem(CART_DISABLED_KEY);
-      return saved !== null ? JSON.parse(saved) : true; // Default to true (cart deactivated)
+      return saved !== null ? JSON.parse(saved) : false; // Default to false (cart active)
     } catch {
-      return true;
+      return false;
     }
   });
 

@@ -159,7 +159,7 @@ export const Footer: React.FC = () => {
                 </button>
               </li>
               <li>
-                <button onClick={() => setIsUserModalOpen(true)} className="hover:text-[#FF8247] transition-colors text-left cursor-pointer">
+                <button onClick={() => setIsUserModalOpen(true)} className="text-red-500 hover:text-red-300 font-extrabold transition-colors text-left cursor-pointer">
                   Seguimiento pedido
                 </button>
               </li>

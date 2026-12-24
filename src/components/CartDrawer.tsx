@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   X, 
@@ -16,6 +16,7 @@ import {
   ChevronDown,
   Hash,
   ArrowUpRight,
+  ArrowLeft,
   Loader2
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
@@ -65,6 +66,30 @@ export const CartDrawer: React.FC = () => {
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
   const [orderNotes, setOrderNotes] = useState('');
+
+  const closeCart = () => {
+    setIsCartOpen(false);
+    setShowClearConfirm(false);
+    setOrderSentSuccess(false);
+  };
+
+  useEffect(() => {
+    if (!isCartOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeCart();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isCartOpen]);
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
@@ -244,75 +269,87 @@ export const CartDrawer: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => {
-              setIsCartOpen(false);
-              setShowClearConfirm(false);
-              setOrderSentSuccess(false);
-            }}
+            onClick={closeCart}
             className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
           />
 
           {/* Lateral Bento Drawer */}
-          <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
+          <div className="fixed inset-y-0 right-0 w-full sm:w-auto sm:max-w-full flex justify-end pointer-events-none">
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-              className="w-screen max-w-md bg-[#FDFCF0] border-l border-[#E5E3D8] shadow-2xl flex flex-col justify-between"
+              transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Tu Carrito"
+              className="pointer-events-auto w-full sm:w-screen sm:max-w-md h-full max-h-[100dvh] bg-[#FDFCF0] sm:border-l border-[#E5E3D8] shadow-2xl flex flex-col overflow-hidden"
             >
               
               {/* Drawer Header */}
-              <div className="p-4 sm:p-5 border-b border-[#EAE7DC] bg-white">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-2xl bg-[#FF6B2B]/10 text-[#FF6B2B] flex items-center justify-center">
-                      <ShoppingBag className="w-5 h-5" />
+              <div className="shrink-0 p-3.5 sm:p-5 border-b border-[#EAE7DC] bg-white">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-2xl bg-[#FF6B2B]/10 text-[#FF6B2B] flex items-center justify-center">
+                      <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <h2 className="text-base font-black font-['Outfit'] text-[#111111] leading-tight">
                         Tu Carrito
                       </h2>
                       <span className="text-[11px] text-neutral-400 font-bold uppercase flex items-center gap-1.5 flex-wrap">
-                        <span>{cart.length} {cart.length === 1 ? 'producto' : 'productos'} agregados</span>
+                        <span>{cart.length} {cart.length === 1 ? 'producto' : 'productos'}</span>
                         {cart.length > 0 && (
                           <span className="font-mono text-[#FF6B2B] bg-[#FF6B2B]/10 px-1.5 py-0.5 rounded-md text-[10px]">
-                            Orden #{draftOrderNumber}
+                            #{draftOrderNumber}
                           </span>
                         )}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     {/* Botón para vaciar carrito manualmente */}
                     {cart.length > 0 && !showClearConfirm && (
                       <button
+                        type="button"
                         id="empty-cart-button"
                         onClick={() => setShowClearConfirm(true)}
                         className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors flex items-center gap-1 cursor-pointer"
                         title="Vaciar todo el carrito"
+                        aria-label="Vaciar todo el carrito"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                         <span className="text-[11px] hidden sm:inline">Vaciar</span>
                       </button>
                     )}
 
-                    {/* Botón cerrar */}
+                    {/* Botón cerrar bien visible */}
                     <button
+                      type="button"
                       id="close-cart-drawer-button"
-                      onClick={() => {
-                        setIsCartOpen(false);
-                        setShowClearConfirm(false);
-                        setOrderSentSuccess(false);
-                      }}
-                      className="w-9 h-9 rounded-xl flex items-center justify-center text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors cursor-pointer"
+                      onClick={closeCart}
+                      className="w-10 h-10 shrink-0 rounded-full flex items-center justify-center bg-neutral-100 hover:bg-neutral-200 active:scale-95 text-[#111111] border border-[#E5E3D8] transition-all cursor-pointer"
                       title="Cerrar carrito"
+                      aria-label="Cerrar carrito"
                     >
                       <X className="w-5 h-5" />
                     </button>
                   </div>
                 </div>
+
+                {/* Acceso rápido siempre visible para volver al catálogo en celular */}
+                {cart.length > 0 && !orderSentSuccess && (
+                  <button
+                    type="button"
+                    id="continue-shopping-cart-button"
+                    onClick={closeCart}
+                    className="mt-2.5 w-full py-2 px-3 rounded-xl bg-[#FDFCF0] hover:bg-[#F5F2E4] active:scale-[0.99] border border-[#E5E3D8] text-[#111111] text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5 text-[#FF6B2B]" />
+                    <span>Seguir viendo productos</span>
+                  </button>
+                )}
 
                 {/* Banner de confirmación para vaciar el carrito */}
                 {showClearConfirm && (
@@ -346,7 +383,7 @@ export const CartDrawer: React.FC = () => {
               </div>
 
               {/* Cart Body */}
-              <div className="flex-1 overflow-y-auto p-5 space-y-3.5">
+              <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-4 sm:p-5 space-y-3.5">
                 
                 {/* 1. VISTA DE ÉXITO LUEGO DE ENVIAR POR WHATSAPP */}
                 {orderSentSuccess && cart.length === 0 ? (
@@ -717,7 +754,7 @@ export const CartDrawer: React.FC = () => {
 
               {/* Drawer Footer & Calculations */}
               {cart.length > 0 && (
-                <div className="p-5 border-t border-[#EAE7DC] bg-white space-y-4">
+                <div className="shrink-0 p-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:p-5 border-t border-[#EAE7DC] bg-white space-y-2.5 sm:space-y-4">
                   
                   {/* Coupon Form */}
                   <div>
